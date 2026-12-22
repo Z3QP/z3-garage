@@ -54,6 +54,7 @@ h2,h3{letter-spacing:.2px}
 .btn.red{background:var(--red)}
 .btn.sm{min-height:36px;padding:6px 12px;font-size:15px}
 .mute{color:var(--mute)}
+.gauge{width:100%;max-width:300px;display:block;margin:0 auto}.gauge .gv{font-family:"Barlow Condensed";font-size:34px;font-weight:700}.gauge .gl{font-size:10px;fill:var(--mute)}
 .big{font-family:"Barlow Condensed";font-size:40px;line-height:1}
 .tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute);font-weight:600}
 .p1{border-color:var(--red);color:var(--red)}.p2{border-color:var(--warn);color:var(--warn)}
@@ -152,6 +153,7 @@ pre{white-space:pre-wrap;font-size:13px;max-height:200px;overflow:auto;backgroun
   <div class="quick"><button class="btn" id="qBeleg">Beleg fotografieren</button><button class="btn alt" data-new="maengel">Mangel melden</button><button class="btn alt" data-new="tanken">Getankt</button></div>
   <div class="grid g2">
    <div class="card"><h3>Fällig</h3><div class="due" id="oDue" style="margin-top:10px"></div><div class="row" style="margin-top:12px"><button class="btn alt sm" id="icsBtn">In den Kalender</button></div><p class="tip">Wird automatisch aus euren Wartungseinträgen berechnet. „In den Kalender“ legt Erinnerungen im Handy-Kalender an.</p></div>
+   <div class="card"><h3>Jahres-km</h3><div id="oJahr" style="margin-top:8px"></div></div>
    <div class="card"><div class="row"><h3>Werkstatttermin</h3><span class="sp"></span><button class="btn alt sm" data-new="termine">+ Termin</button></div><div id="oTermin" style="margin-top:8px"></div></div>
    <div class="card"><div class="row"><h3>Offene Mängel</h3><span class="sp"></span><a href="#maengel" class="mute">alle</a></div><div class="list" id="oMaengel" style="margin-top:10px"></div></div>
    <div class="card"><h3>Dieses Jahr</h3><div id="oKosten" style="margin-top:10px"></div></div>
@@ -283,8 +285,9 @@ const F={
  waeschen:{name:'Wäsche',f:[['datum','Datum','date',1],['wer','Wer?','text',0,null,'fahrerList'],['wax','ProtectorWax?','select',0,['nein','ja']],['notiz','Notiz','textarea']]},
  teile:{name:'Teil',f:[['name','Teil','text',1],['teilenummer','Teilenummer (BMW / Hersteller)','text'],['hersteller','Hersteller / Marke','text'],['preis','Preis (€)','number'],['menge','Menge','number'],['status','Status','select',0,TSTAT],['fuer','Wofür? (Mangel / Arbeit)','text',0,null,'mangelList'],['quelle','Wo gekauft / Link','text'],['notiz','Notiz','textarea']]},
  termine:{name:'Werkstatttermin',f:[['titel','Titel','text',1],['datum','Datum (wenn bekannt)','date'],['zeit','Uhrzeit','time'],['werkstatt','Werkstatt','text'],['extra','Zusätzlich ansprechen (eine Zeile pro Punkt)','textarea'],['status','Status','select',0,['geplant','erledigt']],['notiz','Ergebnis / Notizen','textarea']]},
+ kmstand:{name:'km-Stand',store:'fahrten',f:[['datum','Datum','date',1],['kmEnde','km-Stand (Tacho)','number',1],['zweck','Anlass','text']]},
  tanken:{name:'Getankt',store:'fahrten',f:[['datum','Datum','date',1],['liter','Liter','number',1],['tankEuro','Betrag (€)','number',1],['kmEnde','km-Stand (optional)','number'],['fahrer','Wer?','text',0,null,'fahrerList']]},
- auto:{name:'Auto',f:[['kennzeichen','Kennzeichen','text'],['saison','Saisonkennzeichen (z. B. 03–10, leer = ganzjährig)','text'],['kmStand','km-Stand (manuell)','number'],['kmDatum','km-Stand vom','date'],['tuev','Nächste HU (TÜV)','month'],['oelDatum','Letzter Ölwechsel am','date'],['oelKm','Letzter Ölwechsel bei km','number'],['oelKmInt','Ölwechsel-Intervall km','number'],['oelMonInt','Ölwechsel-Intervall Monate','number'],['bremsDatum','Bremsflüssigkeit zuletzt','date'],['steuer','Kfz-Steuer pro Jahr (€)','number'],['vers','Versicherung pro Jahr (€)','number'],['versAnb','Versicherer, Tarif, SF-Klasse','text'],['versFaellig','Versicherung fällig am','date'],['kaufdatum','Gekauft am','date'],['kaufpreis','Kaufpreis (€)','number'],['notiz','Notizen (Ausstattung, Farbe, VIN …)','textarea']]}
+ auto:{name:'Auto',f:[['kennzeichen','Kennzeichen','text'],['saison','Saisonkennzeichen (z. B. 03–10, leer = ganzjährig)','text'],['kmStand','km-Stand (manuell)','number'],['kmDatum','km-Stand vom','date'],['tuev','Nächste HU (TÜV)','month'],['oelDatum','Letzter Ölwechsel am','date'],['oelKm','Letzter Ölwechsel bei km','number'],['oelKmInt','Ölwechsel-Intervall km','number'],['oelMonInt','Ölwechsel-Intervall Monate','number'],['bremsDatum','Bremsflüssigkeit zuletzt','date'],['steuer','Kfz-Steuer pro Jahr (€)','number'],['vers','Versicherung pro Jahr (€)','number'],['versAnb','Versicherer, Tarif, SF-Klasse','text'],['versFaellig','Versicherung fällig am','date'],['jahresKm','Jährliche Fahrleistung laut Versicherung (km)','number'],['vjBeginn','Jahr beginnt am (leer = 1. Januar)','date'],['kaufdatum','Gekauft am','date'],['kaufpreis','Kaufpreis (€)','number'],['notiz','Notizen (Ausstattung, Farbe, VIN …)','textarea']]}
 };
 const COLS=['maengel','wartung','kosten','fahrten','waeschen','dokumente','teile','termine'];
 
@@ -368,7 +371,7 @@ async function unlock(pass,cfg,first){
 async function finishUnlock(){
  for(const[k,v]of await iall('rec')){try{const b=await decJ(v);R.set(k,{k,u:v.u,d:b.d?1:0,data:b.data||{}})}catch{}}
  derive();S.mode='open';$('lock').close();if(invite())history.replaceState(null,'',location.pathname+'#uebersicht');
- $('hSync').textContent=SB?'Gemeinsam, Ende-zu-Ende verschlüsselt':'Verschlüsselt auf diesem Gerät';render();Sync.now();pkRefresh();return true}
+ $('hSync').textContent=SB?'Gemeinsam, Ende-zu-Ende verschlüsselt':'Verschlüsselt auf diesem Gerät';render();Sync.now();pkRefresh();setTimeout(maybeAskYear,4000);return true}
 async function lockScreen(){
  const meta=await iget('kv','meta').catch(()=>null);const saved=await iget('kv','cfg').catch(()=>null);const inv=invite();
  const cfg=saved||inv;const first=!meta;const pk=!first&&await iget('kv','passkey').catch(()=>null);
@@ -486,7 +489,66 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setInterval(()=>{if(document.visibilityState==='visible')SyncSB.kick()},60000);
 
 /* ---------- Berechnungen ---------- */
-const kmNow=()=>Math.max(+S.auto.kmStand||0,...S.data.fahrten.map(f=>+f.kmEnde||0),...S.data.wartung.map(w=>+w.km||0));
+function kmReadings(){const r=[];const ok=k=>k>100000&&k<600000;
+ if(+S.auto.kmStand&&S.auto.kmDatum)r.push({d:S.auto.kmDatum,km:+S.auto.kmStand,src:'Auto'});
+ S.data.fahrten.forEach(f=>{if(+f.kmEnde&&f.datum)r.push({d:f.datum,km:+f.kmEnde,src:f.zweck||'Fahrtenbuch'})});
+ S.data.wartung.forEach(w=>{if(+w.km&&w.datum)r.push({d:w.datum,km:+w.km,src:w.titel||'Wartung'})});
+ S.data.dokumente.forEach(x=>{const v=x.vorschlag||{};if(ok(+v.km)&&(v.datum||x.datum))r.push({d:v.datum||x.datum,km:+v.km,src:'Beleg: '+x.titel})});
+ return r.filter(x=>ok(x.km)).sort((a,b)=>a.d.localeCompare(b.d)||a.km-b.km)}
+function kmAt(date){ // km-Stand an einem Tag, aus den Einträgen davor/danach geschätzt
+ const r=kmReadings();if(!r.length)return null;const t=pd(date).getTime();
+ let a=null,b=null;for(const x of r){if(pd(x.d).getTime()<=t)a=x;else if(!b)b=x}
+ if(a&&a.d===date)return{km:a.km,est:false};
+ if(a&&b){const ta=pd(a.d).getTime(),tb=pd(b.d).getTime();return{km:Math.round(a.km+(b.km-a.km)*(t-ta)/(tb-ta)),est:true}}
+ return null}
+const isoD=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function period(off=0){const now=pd(today()),b0=a0=>a0?pd(a0):new Date(2000,0,1),bb=b0(S.auto.vjBeginn);let s=new Date(now.getFullYear(),bb.getMonth(),bb.getDate());if(s>now)s.setFullYear(s.getFullYear()-1);s.setFullYear(s.getFullYear()+off);const e=new Date(s);e.setFullYear(e.getFullYear()+1);return{start:isoD(s),end:isoD(e),label:s.getMonth()===0&&s.getDate()===1?String(s.getFullYear()):fd(isoD(s))+' – '+fd(isoD(e))}}
+const jbTag=p=>'Jahresbeginn '+p.label;
+function startOf(p){ // Startwert: eigener Jahresbeginn-Eintrag, sonst Stand am Stichtag, sonst geschätzt
+ const jb=S.data.fahrten.filter(f=>f.zweck===jbTag(p)&&+f.kmEnde).sort((a,b)=>String(a.datum).localeCompare(String(b.datum)))[0];
+ if(jb)return{km:+jb.kmEnde,d:jb.datum||p.start,est:false};
+ const k=kmAt(p.start);return k?{km:k.km,d:p.start,est:k.est}:null}
+function jahresKm(){
+ const limit=+S.auto.jahresKm||9000,r=kmReadings(),last=r.length?r.reduce((m,x)=>x.d>m.d||(x.d===m.d&&x.km>m.km)?x:m):null;
+ const p=period(),out={limit,last,p,missing:[]};out.age=last?Math.round((pd(today())-pd(last.d))/864e5):null;
+ const pp=period(-1),ps=startOf(pp),pe=startOf(p)||null;if(ps&&pe&&!pe.est)out.prev={label:pp.label,km:pe.km-ps.km};
+ const st=startOf(p);if(!st){out.missing.push('km-Stand zum '+fd(p.start));return out}
+ out.startKm=st.km;out.startD=st.d;out.startEst=st.est;
+ if(!last||last.d<st.d){out.driven=0}else out.driven=Math.max(0,last.km-st.km);
+ const day=864e5,el=last?(pd(last.d)-pd(st.d))/day:0,tot=(pd(p.end)-pd(st.d))/day;
+ if(el>=21)out.proj=Math.round(out.driven*tot/el);
+ return out}
+function needYearAsk(){const p=period();if(p.start>today())return false;
+ if(S.data.fahrten.some(f=>f.zweck===jbTag(p)))return false;
+ return !kmReadings().some(x=>x.d>=p.start)} // nichts aus diesem Jahr bekannt → fragen
+async function maybeAskYear(){if(S.mode!=='open'||!needYearAsk())return;const p=period();
+ const sn=await iget('kv','kmAskSnooze').catch(()=>null);if(sn&&sn>today())return;
+ openForm('kmstand',null,{datum:today(),zweck:jbTag(p)});
+ const t=document.querySelector('#frm h3');if(t)t.textContent='Neues Jahr – km-Stand?';
+ const tip=document.createElement('p');tip.className='tip';tip.textContent=`Damit die Jahres-km für ${p.label} bei null starten, trag bitte den aktuellen Tacho-Stand ein. Die Werte vom letzten Jahr bleiben erhalten.`;
+ const f=document.querySelector('#frm .dhead');if(f)f.after(tip);if($('f-zweck'))$('f-zweck').readOnly=true;
+ const later=document.querySelector('#frm .dfoot button[value="cancel"]');if(later)later.textContent='Später';
+ $('dlg').addEventListener('close',async()=>{if(needYearAsk()){const d=new Date();d.setDate(d.getDate()+3);await iset('kv','kmAskSnooze',isoD(d))}},{once:true})}
+function gaugeSvg(v,limit,proj){const R=80,cx=100,cy=96,f=x=>Math.min(1,Math.max(0,x/limit)),pt=t=>{const a=Math.PI*(1-t);return[cx+R*Math.cos(a),cy-R*Math.sin(a)]};
+ const arc=(t,col,w)=>{if(t<=0)return'';const[x,y]=pt(t);return`<path d="M${cx-R},${cy} A${R},${R} 0 0 1 ${x.toFixed(1)},${y.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`};
+ const pr=v/limit,col=pr>=1?'var(--red)':pr>=.85?'var(--warn)':'var(--glow)';
+ let ticks='';for(let i=0;i<=10;i++){const a=Math.PI*(1-i/10),r1=R+11,r2=R+(i%5?15:19);ticks+=`<line x1="${(cx+r1*Math.cos(a)).toFixed(1)}" y1="${(cy-r1*Math.sin(a)).toFixed(1)}" x2="${(cx+r2*Math.cos(a)).toFixed(1)}" y2="${(cy-r2*Math.sin(a)).toFixed(1)}" stroke="#6b7180" stroke-width="${i%5?1:2}"/>`}
+ let pm='';if(proj){const t=f(proj),a=Math.PI*(1-t),c2=proj>limit?'var(--red)':'#cfd3dc';pm=`<line x1="${(cx+(R-12)*Math.cos(a)).toFixed(1)}" y1="${(cy-(R-12)*Math.sin(a)).toFixed(1)}" x2="${(cx+(R+12)*Math.cos(a)).toFixed(1)}" y2="${(cy-(R+12)*Math.sin(a)).toFixed(1)}" stroke="${c2}" stroke-width="2.5" stroke-dasharray="3 2"/>`}
+ return`<svg viewBox="0 0 200 112" class="gauge" role="img" aria-label="${num(v)} von ${num(limit)} km">${ticks}<path d="M${cx-R},${cy} A${R},${R} 0 0 1 ${cx+R},${cy}" fill="none" stroke="#262a33" stroke-width="12" stroke-linecap="round"/>${arc(f(v),col,12)}${pm}
+ <text x="100" y="78" text-anchor="middle" class="gv" fill="${col}">${num(v)}</text><text x="100" y="98" text-anchor="middle" class="gl">von ${num(limit)} km</text></svg>`}
+function renderJahr(){const j=jahresKm(),el=$('oJahr');if(!el)return;
+ const lastTxt=j.last?`Letzter Stand ${num(j.last.km)} km vom ${fd(j.last.d)}${j.age!=null?` (${j.age===0?'heute':j.age===1?'gestern':'vor '+j.age+' Tagen'})`:''}`:'Noch kein km-Stand eingetragen';
+ const old=j.last&&(Date.now()-pd(j.last.d))/864e5>30;
+ const btn='<button class="btn alt sm" data-new="kmstand">km-Stand eintragen</button>';
+ if(j.missing.length){el.innerHTML=`<p class="mute">Für ${esc(j.p.label)} fehlt der Startwert (${j.missing.map(esc).join(', ')}). Richtig los geht es am ${fd(j.p.end)}: Dann fragt die App einmal nach dem Tacho-Stand.</p><p class="tip">${esc(lastTxt)}</p><div class="row" style="margin-top:8px">${btn}</div>`;return}
+ const rest=j.limit-j.driven,pr=j.proj,warn=pr&&pr>j.limit;
+ el.innerHTML=`${gaugeSvg(j.driven,j.limit,pr)}
+ <div class="due" style="margin-top:6px"><div><span>Noch frei</span><span class="${rest<0?'bad':rest<j.limit*.15?'warn':''}">${rest<0?num(-rest)+' km drüber':num(rest)+' km'}</span></div>
+ <div><span>Hochrechnung bis ${fd(isoD(new Date(pd(j.p.end)-864e5)))}</span><span class="${warn?'bad':''}">${pr?'ca. '+num(pr)+' km':'erst nach 3 Wochen'}</span></div>
+ <div><span>Gezählt ab</span><span>${fd(j.startD)} · ${num(j.startKm)} km${j.startEst?' (geschätzt)':''}</span></div>${j.prev?`<div><span>Vorjahr ${esc(j.prev.label)}</span><span>${num(j.prev.km)} km</span></div>`:''}</div>
+ ${warn?`<p class="tip" style="color:var(--red)">Bei diesem Tempo landet ihr über ${num(j.limit)} km. Ggf. bei der Versicherung die Fahrleistung anpassen.</p>`:''}
+ <p class="tip"${old?' style="color:var(--warn)"':''}>${esc(lastTxt)}</p><div class="row" style="margin-top:8px">${btn}</div>`}
+const kmNow=()=>Math.max(+S.auto.kmStand||0,...kmReadings().map(x=>x.km));
 const byDate=(a,k='datum')=>[...a].sort((x,y)=>String(y[k]||'').localeCompare(String(x[k]||''))||String(y.geaendert||'').localeCompare(String(x.geaendert||'')));
 const yr=s=>s?+String(s).slice(0,4):0;
 function costs(y){
@@ -535,6 +597,7 @@ function render(){
  $('hSub').textContent=['M52 · 193 PS · Bauzeit 04/1999 – 05/2000',S.auto.kennzeichen].filter(Boolean).join(' · ');
  const ro=S.mode!=='open';document.querySelectorAll('[data-new],#washDone,#washReset,#autoEdit,#impBtn').forEach(b=>b.disabled=ro);
  // Übersicht
+ renderJahr();
  $('oDue').innerHTML=dueRows().map(([a,b,c])=>`<div><span>${a}</span><span class="${c}">${esc(b)}</span></div>`).join('');
  const open=S.data.maengel.filter(m=>m.status!=='erledigt').sort((a,b)=>prioN(a.prio)-prioN(b.prio));
  $('oMaengel').innerHTML=open.slice(0,5).map(mItem).join('')||empty('Keine offenen Mängel.');
@@ -780,7 +843,7 @@ function show(){const v=view();document.querySelectorAll('section[data-v]').forE
 addEventListener('hashchange',()=>{show();snapshot()});
 function snapshot(){}
 show();render();lockScreen();
-const APPV='2026-12-22 · v11';$('appV').textContent='App-Stand '+APPV;
+const APPV='2026-12-22 · v12';$('appV').textContent='App-Stand '+APPV;
 if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had)return;if($('lock').open)location.reload();else toast('Neue Version da – zum Laden „Sperren“ tippen')})}
