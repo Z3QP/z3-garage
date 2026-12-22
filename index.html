@@ -336,7 +336,8 @@ let Sync={name:'',kick(){},getFile:null,async now(){}};
 
 /* Entsperren */
 function banner(t){const b=$('banner');b.style.display=t?'block':'none';b.textContent=t||''}
-function invite(){try{const m=location.hash.match(/^#einladung=([A-Za-z0-9_\-]+)$/);if(!m)return null;const j=JSON.parse(td.decode(unb64(m[1].replace(/-/g,'+').replace(/_/g,'/'))));if(/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(j.url)&&j.anon&&j.email)return j}catch{}return null}
+function invite(){return parseInvite(location.hash)}
+function parseInvite(str){try{const m=String(str||'').trim().match(/#einladung=([A-Za-z0-9_\-]+)/);if(!m)return null;const j=JSON.parse(td.decode(unb64(m[1].replace(/-/g,'+').replace(/_/g,'/'))));if(/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(j.url)&&j.anon&&j.email)return j}catch{}return null}
 function inviteLink(cfg){const t=b64(te.encode(JSON.stringify({url:cfg.url,anon:cfg.anon,email:cfg.email}))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');return location.origin+location.pathname+'#einladung='+t}
 async function unlock(pass,cfg,first){
  let meta=await iget('kv','meta');
@@ -356,7 +357,7 @@ async function lockScreen(){
  const meta=await iget('kv','meta').catch(()=>null);const saved=await iget('kv','cfg').catch(()=>null);const inv=invite();
  const cfg=saved||inv;const first=!meta;
  $('lockF').innerHTML=`<h3>${first?(inv?'Gemeinsame Garage beitreten':'Willkommen'):'Entsperren'}</h3>
- ${first&&!inv?`<p class="tip">Für gemeinsame Daten die Supabase-Angaben aus der Anleitung eintragen. Ohne sie bleiben die Daten nur auf diesem Gerät.</p>
+ ${first&&!inv?`<label>Einladungslink einfügen<input id="cInv" placeholder="https://…#einladung=…" autocomplete="off" inputmode="url"></label><p class="tip">Den Link bekommst du in der App auf dem anderen Gerät unter „Auto → Einladungslink kopieren“. Er füllt die Felder darunter aus. Alternativ die Supabase-Angaben aus der Anleitung eintragen. Ohne sie bleiben die Daten nur auf diesem Gerät.</p>
  <label>Supabase-URL<input id="cUrl" placeholder="https://xxxx.supabase.co" value="${esc(cfg?cfg.url:'')}" autocomplete="off"></label>
  <label>Anon-Key (public)<input id="cAnon" value="${esc(cfg?cfg.anon:'')}" autocomplete="off"></label>
  <label>Gemeinsame E-Mail<input id="cMail" type="email" value="${esc(cfg?cfg.email:'')}" autocomplete="off"></label>`:''}
@@ -365,12 +366,13 @@ async function lockScreen(){
  ${first&&!inv?'<label>Wiederholen<input type="password" id="pw2" autocomplete="new-password"></label><p class="tip">Mit diesem Passwort wird alles verschlüsselt, bevor es das Handy verlässt. Es lässt sich nicht wiederherstellen – sicher aufschreiben.</p>':''}
  <div class="row"><button class="btn" value="ok">${first?'Los geht’s':'Entsperren'}</button></div>`;
  $('lock').showModal();
+ if($('cInv'))$('cInv').addEventListener('input',e=>{const j=parseInvite(e.target.value);if(!j)return;$('cUrl').value=j.url.replace(/\/$/,'');$('cAnon').value=j.anon;$('cMail').value=j.email;e.target.value='';$('lockF').dataset.join='1';if($('pw2'))$('pw2').closest('label').hidden=true;toast('Einladung übernommen – jetzt das gemeinsame Passwort eingeben');$('pw1').focus()});
  $('lockF').onsubmit=async e=>{e.preventDefault();const p=$('pw1').value;
-  if($('pw2')&&p!==$('pw2').value){toast('Passwörter stimmen nicht überein');return}
+  if($('pw2')&&!$('lockF').dataset.join&&p!==$('pw2').value){toast('Passwörter stimmen nicht überein');return}
   let c=cfg;if($('cUrl')){const u=$('cUrl').value.trim().replace(/\/$/,''),a=$('cAnon').value.trim(),m=$('cMail').value.trim();
    if(u||a||m){if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(u)||!a||!m){toast('Supabase-Angaben unvollständig');return}c={url:u,anon:a,email:m}}else c=null}
   const btn=$('lockF').querySelector('button');btn.disabled=true;btn.textContent='Einen Moment …';
-  const ok=await unlock(p,c,first&&!inv?true:false).catch(err=>{console.error(err);toast('Fehler beim Entsperren');return false});
+  const ok=await unlock(p,c,first&&!inv&&!$('lockF').dataset.join?true:false).catch(err=>{console.error(err);toast('Fehler beim Entsperren');return false});
   if(!ok){btn.disabled=false;btn.textContent=first?'Los geht’s':'Entsperren'}}
  $('lock').addEventListener('cancel',e=>e.preventDefault());
 }
