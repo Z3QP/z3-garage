@@ -175,7 +175,7 @@ pre{white-space:pre-wrap;font-size:13px;max-height:200px;overflow:auto;backgroun
 
  <section data-v="waschen">
   <div class="row"><h2>Waschbox-Ablauf</h2><span class="sp"></span><button class="btn alt" id="washReset">Zurücksetzen</button><button class="btn" id="washDone">Wäsche abschließen</button></div>
-  <p class="mute" id="washInfo">Kärcher Clean Park SB-Box · Zwei-Eimer-Handwäsche · keine Schaumbürste auf den Lack</p>
+  <p class="mute" id="washInfo">Kärcher Clean Park SB-Box · Zwei-Eimer-Handwäsche · Schaum nur bei starkem Schmutz</p>
   <div class="steps" id="washSteps"></div>
   <div class="grid" style="margin-top:20px">
    <div class="card"><h3>Produkte &amp; Dosierung</h3><div class="prod" id="prod" style="margin-top:10px"></div></div>
@@ -250,17 +250,16 @@ const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clear
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 
 /* ---------- Feste Inhalte ---------- */
-const WASH=[
- {t:'Felgen und Insekten',p:'Produkte: TUGA Alu-Teufel Spezial, Insektenentferner',i:['Auto in die Waschbox fahren','Trockene, kühle Felgen mit TUGA einsprühen','Insektenentferner auf Front, Spiegel und betroffene Stellen','TUGA 2–4 Minuten wirken lassen','Felgen bei Bedarf mit der Felgenbürste bearbeiten','Nichts antrocknen lassen, noch nicht separat abspülen']},
- {t:'Hochdruck-Vorwäsche',p:'Programm: Hochdruckwäsche',i:['Von oben nach unten: Dach, Scheiben, Haube, Seiten, Heck, Schweller, Felgen','Groben Schmutz, Felgen- und Insektenreiniger abspülen','Genug Abstand zum Lack halten']},
- {t:'Intensivwäsche',p:'Programm: Intensiv-/Powerwäsche über die Lanze, keine Bürste',i:['Ganzes Auto gleichmäßig einsprühen','1–2 Minuten wirken lassen, nicht antrocknen lassen']},
- {t:'Hochdruck-Abspülen',p:'Programm: Hochdruckwäsche',i:['Intensivreiniger vollständig abspülen','Spalten und Kanten besonders beachten']},
- {t:'Eimer füllen',p:'Wasser aus der Sprühlanze',i:['Eimer 1: Wasser + NanoMagic Shampoo nach Herstellerangabe','Eimer 2: klares Wasser zum Ausspülen des Handschuhs']},
- {t:'Handwäsche',p:'NanoMagic Shampoo, Nuke Guys Waschhandschuh',i:['Dach','Scheiben','Motorhaube','Obere Türen','Heck','Untere Türen','Stoßfänger','Schweller zuletzt'],n:'Gerade Bahnen, minimaler Druck, Handschuh oft im Klarwassereimer ausspülen, nie über trockenen Lack ziehen.'},
- {t:'ProtectorWax (optional)',p:'30 ml auf 1 Liter Gesamtmischung, aufs nasse Auto',i:['Shampoo gründlich abspülen, Auto nass lassen','ProtectorWax gleichmäßig und sparsam aufsprühen','Nicht antrocknen lassen, gründlich mit Hochdruck abspülen'],o:1},
- {t:'Osmose-Endspülung',p:'Programm: Osmosewasser / Fleckenfrei',i:['Ganzes Auto von oben nach unten abspülen, nichts auslassen']},
- {t:'Trocknen',p:'Gamma Dryer, Liquid Elements Orange Baby, Mikrofasertücher',i:['Spiegel, Griffe, Embleme und Spalten mit dem Gamma Dryer ausblasen','Lack mit dem Trockentuch trocknen: auflegen und sanft ziehen, nicht rubbeln']},
- {t:'Finish (optional)',p:'AllroundQuickShine auf ganz trockenem Lack, nicht direkt nach frischem ProtectorWax',i:['Glas mit Glas Star (bis 1:3) und sauberem Glastuch','AQS dünn aufsprühen, verteilen, mit trockener Tuchseite auspolieren'],o:1}
+const WASH=[ // k = feste Kennung, damit Häkchen beim Umsortieren erhalten bleiben
+ {k:'eimer',t:'Eimer füllen',p:'Wasser aus der Sprühlanze',i:['Auto in die Waschbox fahren','Eimer 1: Wasser + NanoMagic Shampoo nach Herstellerangabe','Eimer 2: klares Wasser zum Ausspülen des Handschuhs']},
+ {k:'felgen',t:'Felgen und Insekten',p:'Produkte: TUGA Alu-Teufel Spezial, Insektenentferner',i:['Trockene, kühle Felgen mit TUGA einsprühen','Insektenentferner auf Front, Spiegel und betroffene Stellen','TUGA 2–4 Minuten wirken lassen','Felgen bei Bedarf mit der Felgenbürste bearbeiten','Nichts antrocknen lassen, noch nicht separat abspülen']},
+ {k:'vorwaesche',t:'Hochdruck-Vorwäsche',p:'Programm: Hochdruckwäsche',i:['Von oben nach unten: Dach, Scheiben, Haube, Seiten, Heck, Schweller, Felgen','Groben Schmutz, Felgen- und Insektenreiniger abspülen','Genug Abstand zum Lack halten']},
+ {k:'schaum',t:'Schaum / Intensivwäsche (optional)',p:'Nur bei starkem Schmutz. Neben der Shampoo-Handwäsche sonst nicht nötig.',i:['Ganzes Auto mit dem Intensiv-/Schaumprogramm über die Lanze einsprühen, keine Bürste','1–2 Minuten wirken lassen, nicht antrocknen lassen','Mit Hochdruck vollständig abspülen, Spalten und Kanten beachten'],o:1},
+ {k:'hand',t:'Handwäsche',p:'NanoMagic Shampoo, Nuke Guys Waschhandschuh',i:['Dach','Scheiben','Motorhaube','Obere Türen','Heck','Untere Türen','Stoßfänger','Schweller zuletzt'],n:'Gerade Bahnen, minimaler Druck, Handschuh oft im Klarwassereimer ausspülen, nie über trockenen Lack ziehen.'},
+ {k:'wax',t:'ProtectorWax (optional)',p:'30 ml auf 1 Liter Gesamtmischung, aufs nasse Auto',i:['Shampoo gründlich abspülen, Auto nass lassen','ProtectorWax gleichmäßig und sparsam aufsprühen','Nicht antrocknen lassen, gründlich mit Hochdruck abspülen'],o:1},
+ {k:'osmose',t:'Osmose-Endspülung',p:'Programm: Osmosewasser / Fleckenfrei',i:['Ganzes Auto von oben nach unten abspülen, nichts auslassen']},
+ {k:'trocknen',t:'Trocknen',p:'Gamma Dryer, Liquid Elements Orange Baby, Mikrofasertücher',i:['Spiegel, Griffe, Embleme und Spalten mit dem Gamma Dryer ausblasen','Lack mit dem Trockentuch trocknen: auflegen und sanft ziehen, nicht rubbeln']},
+ {k:'finish',t:'Finish (optional)',p:'AllroundQuickShine auf ganz trockenem Lack, nicht direkt nach frischem ProtectorWax',i:['Glas mit Glas Star (bis 1:3) und sauberem Glastuch','AQS dünn aufsprühen, verteilen, mit trockener Tuchseite auspolieren'],o:1}
 ];
 const PROD=[
  ['NanoMagic Shampoo (Koch Chemie)','Zwei-Eimer-Wäsche, Richtwert ca. 50 ml auf 10 l, Herstellerangabe zählt'],
@@ -617,9 +616,9 @@ function render(){
  $('wSum').textContent=wl.length?`${wl.length} Einträge · zusammen ${eur(wl.reduce((s,w)=>s+(+w.kosten||0),0))}`:'';
  // Waschen
  const ch=S.wash.c||{};
- $('washSteps').innerHTML=WASH.map((s,si)=>{const done=s.i.filter((_,ii)=>ch[si+'-'+ii]).length;return `<div class="step"><h3><span>${si+1}</span>${esc(s.t)}<span class="prog">${done}/${s.i.length}</span></h3><p class="tip">${esc(s.p)}</p>${s.i.map((t,ii)=>{const k=si+'-'+ii;return `<label class="chk ${ch[k]?'done':''}"><input type="checkbox" data-w="${k}" ${ch[k]?'checked':''} ${ro?'disabled':''}><span>${esc(t)}</span></label>`}).join('')}${s.n?`<p class="tip">${esc(s.n)}</p>`:''}</div>`}).join('');
- const nAll=WASH.reduce((a,s)=>a+s.i.length,0),nDone=Object.values(ch).filter(Boolean).length;
- $('washInfo').textContent=nDone?`${nDone} von ${nAll} Punkten erledigt${S.wash.von?' · gestartet '+new Date(S.wash.von).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}`:'Kärcher Clean Park SB-Box · Zwei-Eimer-Handwäsche · keine Schaumbürste auf den Lack';
+ $('washSteps').innerHTML=WASH.map((s,si)=>{const done=s.i.filter((_,ii)=>ch[s.k+'-'+ii]).length;return `<div class="step"><h3><span>${si+1}</span>${esc(s.t)}<span class="prog">${done}/${s.i.length}</span></h3><p class="tip">${esc(s.p)}</p>${s.i.map((t,ii)=>{const k=s.k+'-'+ii;return `<label class="chk ${ch[k]?'done':''}"><input type="checkbox" data-w="${k}" ${ch[k]?'checked':''} ${ro?'disabled':''}><span>${esc(t)}</span></label>`}).join('')}${s.n?`<p class="tip">${esc(s.n)}</p>`:''}</div>`}).join('');
+ const nAll=WASH.reduce((a,s)=>a+s.i.length,0),nDone=WASH.reduce((a,s)=>a+s.i.filter((_,ii)=>ch[s.k+'-'+ii]).length,0);
+ $('washInfo').textContent=nDone?`${nDone} von ${nAll} Punkten erledigt${S.wash.von?' · gestartet '+new Date(S.wash.von).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}`:'Kärcher Clean Park SB-Box · Zwei-Eimer-Handwäsche · Schaum nur bei starkem Schmutz';
  $('prod').innerHTML=PROD.map(([a,b])=>`<div><b>${esc(a)}</b><div class="mute">${esc(b)}</div></div>`).join('');
  $('washLog').innerHTML=byDate(S.data.waeschen).slice(0,8).map(w=>item('waeschen',w,fd(w.datum),w.wax==='ja'?'<span class="tag">+ Wax</span>':'',esc(w.wer||''),w.notiz)).join('')||empty('Noch keine Wäsche eingetragen.');
  // Kosten
@@ -828,7 +827,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-ed]')){e.preventDefault();e.target.click()}});
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.w;if(!k)return;const c={...(S.wash.c||{})};c[k]=e.target.checked;putMeta('wash',{...S.wash,c,von:S.wash.von||new Date().toISOString()})});
 $('washReset').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sicher?';setTimeout(()=>{b.dataset.sure='';b.textContent='Zurücksetzen'},3000);return}b.dataset.sure='';b.textContent='Zurücksetzen';putMeta('wash',{c:{}})});
-$('washDone').addEventListener('click',()=>{const ch=S.wash.c||{};const wax=WASH[6].i.some((_,i)=>ch['6-'+i]);openForm('waeschen',null,{datum:today(),wer:ls.get('z3-fahrer')||'',wax:wax?'ja':'nein',notiz:''});cur.fromWash=true});
+$('washDone').addEventListener('click',()=>{const ch=S.wash.c||{};const wax=WASH.find(s=>s.k==='wax').i.some((_,i)=>ch['wax-'+i]);openForm('waeschen',null,{datum:today(),wer:ls.get('z3-fahrer')||'',wax:wax?'ja':'nein',notiz:''});cur.fromWash=true});
 $('kPrev').addEventListener('click',()=>{S.year--;render();snapshot()});
 $('kNext').addEventListener('click',()=>{S.year++;render();snapshot()});
 $('autoEdit').addEventListener('click',()=>openForm('auto'));
@@ -843,7 +842,7 @@ function show(){const v=view();document.querySelectorAll('section[data-v]').forE
 addEventListener('hashchange',()=>{show();snapshot()});
 function snapshot(){}
 show();render();lockScreen();
-const APPV='2026-12-22 · v12';$('appV').textContent='App-Stand '+APPV;
+const APPV='2026-12-22 · v13';$('appV').textContent='App-Stand '+APPV;
 if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had)return;if($('lock').open)location.reload();else toast('Neue Version da – zum Laden „Sperren“ tippen')})}
