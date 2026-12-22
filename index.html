@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Z3 Coupé Garage</title>
+<meta name="theme-color" content="#0f4fae">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fa,#0d1220);--card:light-dark(#fff,#161d30);--ink:light-dark(#111827,#e8ecf5);--mute:light-dark(#5b6478,#9aa4bb);--line:light-dark(#dde2ec,#28304a);--blue:#0f4fae;--band:light-dark(#0f4fae,#0b2c66);--red:#d7262b;--ok:light-dark(#1d7a46,#53c98a);--warn:light-dark(#a45b00,#f0a640)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+h2{font-size:30px;margin-bottom:14px}h3{font-size:21px}
+a{color:inherit}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header{background:var(--band);color:#fff;padding:18px 16px 0}
+.wrap{max-width:1100px;margin:0 auto}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:end}
+.hero h1{font-size:44px}
+.hero .sub{opacity:.85;font-size:15px}
+.km{font-family:"Barlow Condensed";font-size:52px;line-height:1;margin-top:12px}
+.km small{font-size:20px;opacity:.8}
+.car{width:100%;height:auto;display:block;max-height:190px}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;padding:12px 14px;font-weight:600;border-radius:10px 10px 0 0;color:#fff;opacity:.8}
+nav a.on{background:var(--bg);color:var(--ink);opacity:1}
+main{padding:20px 16px 60px}
+section[data-v]{display:none}section.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.red{background:var(--red)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:15px}
+.mute{color:var(--mute)}
+.big{font-family:"Barlow Condensed";font-size:40px;line-height:1}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute);font-weight:600}
+.p1{border-color:var(--red);color:var(--red)}.p2{border-color:var(--warn);color:var(--warn)}
+.st-erledigt{color:var(--ok);border-color:var(--ok)}
+.list{display:grid;gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;cursor:pointer}
+.item:hover{border-color:var(--blue)}
+.item .t{font-weight:600}
+.item .r{text-align:right;font-weight:600;white-space:nowrap}
+.item .n{grid-column:1/-1;color:var(--mute);font-size:15px;white-space:pre-wrap}
+.due{display:grid;gap:8px}
+.due div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.bad{color:var(--red);font-weight:600}.soon{color:var(--warn);font-weight:600}.good{color:var(--ok);font-weight:600}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 6em;gap:8px;align-items:center;font-size:15px;margin:6px 0}
+.bar i{display:block;height:14px;background:var(--blue);border-radius:4px}
+.bar b{text-align:right}
+.steps{display:grid;gap:12px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.step h3{display:flex;gap:10px;align-items:baseline}
+.step h3 span{color:var(--red)}
+.step .prog{margin-left:auto;font-size:15px;color:var(--mute);font-family:Barlow}
+.chk{font-weight:400;display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.chk:last-child{border:0}
+.chk input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--blue)}
+.chk.done span{text-decoration:line-through;color:var(--mute)}
+.tip{font-size:15px;color:var(--mute);margin:6px 0 0}
+.banner{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:10px;padding:10px 14px;margin-bottom:16px;display:none}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;display:none;z-index:9}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+dialog form{padding:18px;display:grid;gap:12px}
+label{display:grid;gap:4px;font-weight:600;font-size:15px}
+input,select,textarea{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);min-height:44px;width:100%}
+textarea{min-height:90px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.filter button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;min-height:38px}
+.filter button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.doc{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.doc .th{width:64px;height:64px;border-radius:8px;object-fit:cover;background:var(--bg);display:grid;place-items:center;font-weight:700;color:var(--mute);border:1px solid var(--line)}
+.prev{max-width:100%;max-height:320px;border-radius:10px;border:1px solid var(--line);display:block}
+label.btn{display:inline-flex;align-items:center;cursor:pointer}
+.prod{display:grid;gap:10px}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.ph{display:flex;gap:8px;flex-wrap:wrap}
+.ph figure{margin:0;position:relative}
+.ph img{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
+.ph figcaption{font-size:13px;color:var(--mute);text-align:center}
+.ph button{position:absolute;top:2px;right:2px;width:28px;height:28px;border-radius:50%;border:0;background:#000a;color:#fff;line-height:1}
+.chks{display:flex;flex-wrap:wrap;gap:6px 14px;font-weight:400}
+.chks label{display:flex;gap:6px;align-items:center;font-weight:400}
+.chks input{width:20px;height:20px;min-height:0}
+.tlist{margin:8px 0 0;padding-left:20px}.tlist li{margin:4px 0}
+.prod div{border-bottom:1px solid var(--line);padding-bottom:8px}
+pre{white-space:pre-wrap;font-size:13px;max-height:200px;overflow:auto;background:var(--bg);padding:8px;border-radius:8px}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.hero h1{font-size:36px}.car{max-height:110px}.two{grid-template-columns:1fr}.bar{grid-template-columns:7em minmax(0,1fr) 5.5em}}
+@media(prefers-reduced-motion:no-preference){nav a,.item{transition:background .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="hero">
+   <div>
+    <h1>Z3 Coupé 2.8</h1>
+    <div class="sub" id="hSub">M52 · 193 PS · Bauzeit 04/1999 – 05/2000</div>
+    <div class="km"><span id="hKm">–</span> <small>km</small></div>
+    <div class="sub" id="hSync">Verbinde …</div>
+   </div>
+   <svg class="car" viewBox="0 0 600 190" role="img" aria-label="Seitenansicht Z3 Coupé">
+    <path d="M14 138 L22 116 Q30 104 72 100 L236 92 Q262 86 292 66 Q310 56 340 55 L520 53 Q548 54 556 72 L572 108 L576 136 Q576 144 566 145 L512 145 A44 44 0 0 0 428 145 L168 145 A44 44 0 0 0 84 145 L24 145 Q14 145 14 138Z" fill="#fff" opacity=".95"/>
+    <path d="M300 90 L334 64 Q340 61 350 61 L420 60 L420 90Z M428 90 L428 60 L512 59 Q528 60 532 70 L540 90Z" fill="#0b2c66" opacity=".85"/>
+    <path d="M60 118 L230 112" stroke="#0b2c66" stroke-width="2" opacity=".3"/>
+    <rect x="560" y="96" width="14" height="10" rx="2" fill="#d7262b"/>
+    <rect x="18" y="112" width="18" height="8" rx="3" fill="#ffd"/>
+    <circle cx="126" cy="146" r="36" fill="#1a1f2b"/><circle cx="126" cy="146" r="20" fill="#c7ccd6"/><circle cx="126" cy="146" r="6" fill="#1a1f2b"/>
+    <circle cx="470" cy="146" r="36" fill="#1a1f2b"/><circle cx="470" cy="146" r="20" fill="#c7ccd6"/><circle cx="470" cy="146" r="6" fill="#1a1f2b"/>
+   </svg>
+  </div>
+  <nav id="nav">
+   <a href="#uebersicht" data-t="uebersicht">Übersicht</a>
+   <a href="#maengel" data-t="maengel">Mängel</a>
+   <a href="#wartung" data-t="wartung">Wartung</a>
+   <a href="#waschen" data-t="waschen">Waschen</a>
+   <a href="#kosten" data-t="kosten">Kosten</a>
+   <a href="#fahrten" data-t="fahrten">Fahrtenbuch</a>
+   <a href="#teile" data-t="teile">Teile</a>
+   <a href="#dokumente" data-t="dokumente">Dokumente</a>
+   <a href="#auto" data-t="auto">Auto</a>
+  </nav>
+ </div>
+</header>
+<main class="wrap">
+ <div class="banner" id="banner"></div>
+
+ <section data-v="uebersicht">
+  <div class="quick"><button class="btn" id="qBeleg">Beleg fotografieren</button><button class="btn alt" data-new="maengel">Mangel melden</button><button class="btn alt" data-new="tanken">Getankt</button></div>
+  <div class="grid g2">
+   <div class="card"><h3>Fällig</h3><div class="due" id="oDue" style="margin-top:10px"></div><div class="row" style="margin-top:12px"><button class="btn alt sm" id="icsBtn">In den Kalender</button></div><p class="tip">Wird automatisch aus euren Wartungseinträgen berechnet. „In den Kalender“ legt Erinnerungen im Handy-Kalender an.</p></div>
+   <div class="card"><div class="row"><h3>Werkstatttermin</h3><span class="sp"></span><button class="btn alt sm" data-new="termine">+ Termin</button></div><div id="oTermin" style="margin-top:8px"></div></div>
+   <div class="card"><div class="row"><h3>Offene Mängel</h3><span class="sp"></span><a href="#maengel" class="mute">alle</a></div><div class="list" id="oMaengel" style="margin-top:10px"></div></div>
+   <div class="card"><h3>Dieses Jahr</h3><div id="oKosten" style="margin-top:10px"></div></div>
+   <div class="card"><h3>Zuletzt</h3><div class="due" id="oLast" style="margin-top:10px"></div></div>
+  </div>
+ </section>
+
+ <section data-v="maengel">
+  <div class="row"><h2>Mängel &amp; To-dos</h2><span class="sp"></span><button class="btn" data-new="maengel">+ Mangel</button></div>
+  <div class="filter" id="mFilter"></div>
+  <div class="list" id="mList"></div>
+ </section>
+
+ <section data-v="wartung">
+  <div class="row"><h2>Wartung &amp; Reparaturen</h2><span class="sp"></span><button class="btn" data-new="wartung">+ Eintrag</button></div>
+  <p class="mute" id="wSum"></p>
+  <div class="list" id="wList"></div>
+ </section>
+
+ <section data-v="waschen">
+  <div class="row"><h2>Waschbox-Ablauf</h2><span class="sp"></span><button class="btn alt" id="washReset">Zurücksetzen</button><button class="btn" id="washDone">Wäsche abschließen</button></div>
+  <p class="mute" id="washInfo">Kärcher Clean Park SB-Box · Zwei-Eimer-Handwäsche · keine Schaumbürste auf den Lack</p>
+  <div class="steps" id="washSteps"></div>
+  <div class="grid" style="margin-top:20px">
+   <div class="card"><h3>Produkte &amp; Dosierung</h3><div class="prod" id="prod" style="margin-top:10px"></div></div>
+   <div class="card"><h3>Letzte Wäschen</h3><div class="list" id="washLog" style="margin-top:10px"></div></div>
+  </div>
+ </section>
+
+ <section data-v="kosten">
+  <div class="row"><h2>Kosten <span id="kYear"></span></h2><span class="sp"></span><button class="btn alt sm" id="kPrev" aria-label="Vorjahr">‹</button><button class="btn alt sm" id="kNext" aria-label="Folgejahr">›</button><button class="btn" data-new="kosten">+ Ausgabe</button></div>
+  <div class="grid">
+   <div class="card"><div class="mute">Gesamt im Jahr</div><div class="big" id="kTotal">–</div><div class="mute" id="kPerKm"></div></div>
+   <div class="card"><div class="mute">Fixkosten (Steuer + Versicherung)</div><div class="big" id="kFix">–</div><div class="mute" id="kFixM"></div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Nach Kategorie</h3><div id="kBars" style="margin-top:8px"></div><p class="tip">Sprit kommt aus den Tankeinträgen im Fahrtenbuch, Werkstatt und Teile auch aus der Wartungsliste.</p></div>
+  <h3 style="margin:20px 0 10px">Einzelne Ausgaben</h3>
+  <div class="list" id="kList"></div>
+ </section>
+
+ <section data-v="fahrten">
+  <div class="row"><h2>Fahrtenbuch</h2><span class="sp"></span><button class="btn" data-new="fahrten">+ Fahrt</button></div>
+  <p class="mute" id="fSum"></p>
+  <div class="list" id="fList"></div>
+ </section>
+
+ <section data-v="teile">
+  <div class="row"><h2>Teileliste</h2><span class="sp"></span><a class="btn alt" href="https://www.realoem.com/bmw/de/select" target="_blank" rel="noopener">RealOEM</a><button class="btn" data-new="teile">+ Teil</button></div>
+  <p class="mute" id="tSum"></p>
+  <div class="filter" id="tFilter"></div>
+  <div class="list" id="tList"></div>
+ </section>
+
+ <section data-v="dokumente">
+  <div class="row"><h2>Dokumente</h2><span class="sp"></span><label class="btn" id="upLbl" tabindex="0">+ Foto oder PDF<input type="file" id="upFile" accept="image/*,application/pdf" multiple hidden></label></div>
+  <p class="tip" id="dInfo">Rechnungen, Scheckheft, Gutachten, Versicherung, Steuer: abfotografieren oder als PDF hochladen. Claude liest den Text aus und schlägt passende Einträge für Wartung oder Kosten vor.</p>
+  <div class="filter" id="dFilter"></div>
+  <div class="list" id="dList"></div>
+ </section>
+
+ <section data-v="auto">
+  <div class="row"><h2>Auto &amp; Fixdaten</h2><span class="sp"></span><button class="btn" id="autoEdit">Bearbeiten</button></div>
+  <div class="grid">
+   <div class="card"><div class="due" id="aData"></div></div>
+   <div class="card"><h3>Sicherung</h3><p class="tip">Alle Daten als Text kopieren, z. B. für ein Backup, oder einen Stand wieder einspielen.</p>
+    <div class="row" style="margin-top:10px"><button class="btn alt" id="expBtn">Daten kopieren</button><button class="btn alt" id="impBtn">Daten einspielen</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn alt" id="invBtn">Einladungslink kopieren</button><button class="btn alt" id="lockBtn">Sperren</button></div>
+    <p class="tip" id="invTip"></p>
+    <pre id="expOut" hidden></pre>
+   </div>
+  </div>
+ </section>
+</main>
+
+<dialog id="lock"><form id="lockF"></form></dialog>
+<dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const pd=s=>{if(!s)return null;const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const fd=s=>{const d=pd(s);return d?d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}):''};
+const eur=n=>(+n||0).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const num=n=>(+n||0).toLocaleString('de-DE');
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)};
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+/* ---------- Feste Inhalte ---------- */
+const WASH=[
+ {t:'Felgen und Insekten',p:'Produkte: TUGA Alu-Teufel Spezial, Insektenentferner',i:['Auto in die Waschbox fahren','Trockene, kühle Felgen mit TUGA einsprühen','Insektenentferner auf Front, Spiegel und betroffene Stellen','TUGA 2–4 Minuten wirken lassen','Felgen bei Bedarf mit der Felgenbürste bearbeiten','Nichts antrocknen lassen, noch nicht separat abspülen']},
+ {t:'Hochdruck-Vorwäsche',p:'Programm: Hochdruckwäsche',i:['Von oben nach unten: Dach, Scheiben, Haube, Seiten, Heck, Schweller, Felgen','Groben Schmutz, Felgen- und Insektenreiniger abspülen','Genug Abstand zum Lack halten']},
+ {t:'Intensivwäsche',p:'Programm: Intensiv-/Powerwäsche über die Lanze, keine Bürste',i:['Ganzes Auto gleichmäßig einsprühen','1–2 Minuten wirken lassen, nicht antrocknen lassen']},
+ {t:'Hochdruck-Abspülen',p:'Programm: Hochdruckwäsche',i:['Intensivreiniger vollständig abspülen','Spalten und Kanten besonders beachten']},
+ {t:'Eimer füllen',p:'Wasser aus der Sprühlanze',i:['Eimer 1: Wasser + NanoMagic Shampoo nach Herstellerangabe','Eimer 2: klares Wasser zum Ausspülen des Handschuhs']},
+ {t:'Handwäsche',p:'NanoMagic Shampoo, Nuke Guys Waschhandschuh',i:['Dach','Scheiben','Motorhaube','Obere Türen','Heck','Untere Türen','Stoßfänger','Schweller zuletzt'],n:'Gerade Bahnen, minimaler Druck, Handschuh oft im Klarwassereimer ausspülen, nie über trockenen Lack ziehen.'},
+ {t:'ProtectorWax (optional)',p:'30 ml auf 1 Liter Gesamtmischung, aufs nasse Auto',i:['Shampoo gründlich abspülen, Auto nass lassen','ProtectorWax gleichmäßig und sparsam aufsprühen','Nicht antrocknen lassen, gründlich mit Hochdruck abspülen'],o:1},
+ {t:'Osmose-Endspülung',p:'Programm: Osmosewasser / Fleckenfrei',i:['Ganzes Auto von oben nach unten abspülen, nichts auslassen']},
+ {t:'Trocknen',p:'Gamma Dryer, Liquid Elements Orange Baby, Mikrofasertücher',i:['Spiegel, Griffe, Embleme und Spalten mit dem Gamma Dryer ausblasen','Lack mit dem Trockentuch trocknen: auflegen und sanft ziehen, nicht rubbeln']},
+ {t:'Finish (optional)',p:'AllroundQuickShine auf ganz trockenem Lack, nicht direkt nach frischem ProtectorWax',i:['Glas mit Glas Star (bis 1:3) und sauberem Glastuch','AQS dünn aufsprühen, verteilen, mit trockener Tuchseite auspolieren'],o:1}
+];
+const PROD=[
+ ['NanoMagic Shampoo (Koch Chemie)','Zwei-Eimer-Wäsche, Richtwert ca. 50 ml auf 10 l, Herstellerangabe zählt'],
+ ['ProtectorWax (Koch Chemie)','30 ml auf 1 l Mischung, aufs nasse Auto, danach Hochdruck und Osmose'],
+ ['AllroundQuickShine (Koch Chemie)','Optionales Finish, nur auf trockenem Lack'],
+ ['Glas Star (Koch Chemie)','Bis 1:3 verdünnt, normale Sprühflasche, kein Foamer'],
+ ['TUGA Alu-Teufel Spezial','Trockene, kühle Felgen, 2–4 Min., nicht antrocknen lassen'],
+ ['Insektenentferner','1–3 Min. wirken lassen, mit Hochdruck-Vorwäsche runter'],
+ ['Ausrüstung','2× Magic Bucket mit Grit Guard, Nuke Guys Handschuh, Felgenbürste, Orange Baby Trockentuch, Gamma Dryer, Foam-Sprayer'],
+ ['Noch offen','Zweiter Handschuh für unten, Zylinderflasche Star (ProtectorWax), Kwazar Mercury 360 (Glas Star)']
+];
+const PUNKTE=['Ölwechsel','Bremsflüssigkeit','HU / TÜV','Kühlmittel','Zündkerzen','Luftfilter','Mikrofilter','Keilrippenriemen'];
+const TSTAT=['gesucht','bestellt','vorrätig','verbaut'];
+const DTYP=['Rechnung','Scheckheft','Gutachten / TÜV','Versicherung','Steuer','Kaufvertrag','Anleitung','Sonstiges'];
+const KAT=['Sprit','Versicherung','Steuer','Werkstatt','Teile','Pflege','Zubehör','Sonstiges'];
+const F={
+ maengel:{name:'Mangel',f:[['titel','Was ist los?','text',1],['bereich','Bereich','select',0,['Motor','Antrieb','Elektrik','Karosserie','Fahrwerk','Innenraum','Sonstiges']],['prio','Priorität','select',0,['1 – hoch','2 – mittel','3 – niedrig']],['status','Status','select',0,['offen','in Arbeit','beobachten','erledigt']],['datum','Festgestellt am','date'],['notiz','Notizen, Befunde, nächster Schritt','textarea'],['links','Eigene Links & Anleitungen (eine pro Zeile)','textarea']]},
+ wartung:{name:'Wartung / Reparatur',f:[['titel','Was wurde gemacht?','text',1],['datum','Datum','date',1],['km','km-Stand','number'],['art','Art','select',0,['Wartung','Reparatur','Prüfung','Pflege']],['wer','Gemacht von','select',0,['selbst','Werkstatt','Freund/Bekannte']],['punkte','Was wurde erledigt? (für Erinnerungen)','checks',0,PUNKTE],['werkstatt','Werkstatt / Teilequelle','text'],['kosten','Kosten (€)','number'],['kat','Kosten zählen als','select',0,['Werkstatt','Teile']],['notiz','Teile, Teilenummern, Notizen','textarea']]},
+ kosten:{name:'Ausgabe',f:[['titel','Wofür?','text',1],['datum','Datum','date',1],['betrag','Betrag (€)','number',1],['kat','Kategorie','select',0,KAT],['notiz','Notiz','textarea']]},
+ fahrten:{name:'Fahrt',f:[['datum','Datum','date',1],['fahrer','Wer ist gefahren?','text',0,null,'fahrerList'],['kmStart','km Start','number'],['kmEnde','km Ende','number',1],['zweck','Anlass / Strecke','text'],['liter','Getankt (Liter)','number'],['tankEuro','Tankbetrag (€)','number'],['notiz','Notiz','textarea']]},
+ dokumente:{name:'Dokument',f:[['titel','Titel','text',1],['typ','Art','select',0,DTYP],['datum','Datum des Dokuments','date'],['notiz','Notiz','textarea']]},
+ waeschen:{name:'Wäsche',f:[['datum','Datum','date',1],['wer','Wer?','text',0,null,'fahrerList'],['wax','ProtectorWax?','select',0,['nein','ja']],['notiz','Notiz','textarea']]},
+ teile:{name:'Teil',f:[['name','Teil','text',1],['teilenummer','Teilenummer (BMW / Hersteller)','text'],['hersteller','Hersteller / Marke','text'],['preis','Preis (€)','number'],['menge','Menge','number'],['status','Status','select',0,TSTAT],['fuer','Wofür? (Mangel / Arbeit)','text',0,null,'mangelList'],['quelle','Wo gekauft / Link','text'],['notiz','Notiz','textarea']]},
+ termine:{name:'Werkstatttermin',f:[['titel','Titel','text',1],['datum','Datum (wenn bekannt)','date'],['zeit','Uhrzeit','time'],['werkstatt','Werkstatt','text'],['extra','Zusätzlich ansprechen (eine Zeile pro Punkt)','textarea'],['status','Status','select',0,['geplant','erledigt']],['notiz','Ergebnis / Notizen','textarea']]},
+ tanken:{name:'Getankt',store:'fahrten',f:[['datum','Datum','date',1],['liter','Liter','number',1],['tankEuro','Betrag (€)','number',1],['kmEnde','km-Stand (optional)','number'],['fahrer','Wer?','text',0,null,'fahrerList']]},
+ auto:{name:'Auto',f:[['kennzeichen','Kennzeichen','text'],['saison','Saisonkennzeichen (z. B. 03–10, leer = ganzjährig)','text'],['kmStand','km-Stand (manuell)','number'],['kmDatum','km-Stand vom','date'],['tuev','Nächste HU (TÜV)','month'],['oelDatum','Letzter Ölwechsel am','date'],['oelKm','Letzter Ölwechsel bei km','number'],['oelKmInt','Ölwechsel-Intervall km','number'],['oelMonInt','Ölwechsel-Intervall Monate','number'],['bremsDatum','Bremsflüssigkeit zuletzt','date'],['steuer','Kfz-Steuer pro Jahr (€)','number'],['vers','Versicherung pro Jahr (€)','number'],['versAnb','Versicherer, Tarif, SF-Klasse','text'],['versFaellig','Versicherung fällig am','date'],['kaufdatum','Gekauft am','date'],['kaufpreis','Kaufpreis (€)','number'],['notiz','Notizen (Ausstattung, Farbe, VIN …)','textarea']]}
+};
+const COLS=['maengel','wartung','kosten','fahrten','waeschen','dokumente','teile','termine'];
+
+/* ---------- Daten (verschlüsselt auf dem Gerät) ---------- */
+const S={mode:'lock',data:{maengel:[],wartung:[],kosten:[],fahrten:[],waeschen:[],dokumente:[],teile:[],termine:[]},df:'Alle',tf:'offen',auto:{},wash:{c:{}},year:new Date().getFullYear(),mf:'offen',ro:false,files:true,ocr:true};
+const R=new Map(); // "col/id" -> {k,u,d,data}
+const te=new TextEncoder(),td=new TextDecoder();
+const b64=buf=>{let s='';const b=new Uint8Array(buf);for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let KEY=null;
+async function deriveKey(pass,salt){const base=await crypto.subtle.importKey('raw',te.encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:unb64(salt),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function enc(bytes){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},KEY,bytes);return{iv:b64(iv),ct:b64(ct)}}
+async function dec(o){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.iv)},KEY,unb64(o.ct)))}
+const encJ=v=>enc(te.encode(JSON.stringify(v))), decJ=async o=>JSON.parse(td.decode(await dec(o)));
+
+/* IndexedDB: rec = verschlüsselte Einträge, files = verschlüsselte Dateien, kv = Einstellungen */
+let IDB=null;
+function idb(){return IDB||(IDB=new Promise((ok,no)=>{const r=indexedDB.open('z3garage',1);r.onupgradeneeded=()=>{const d=r.result;['rec','files','kv'].forEach(n=>d.createObjectStore(n))};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))}
+async function tx(store,mode,fn){const d=await idb();return new Promise((ok,no)=>{const t=d.transaction(store,mode);const s=t.objectStore(store);let out;Promise.resolve(fn(s)).then(v=>out=v);t.oncomplete=()=>ok(out);t.onerror=()=>no(t.error)})}
+const iget=(st,k)=>tx(st,'readonly',s=>new Promise(r=>{const q=s.get(k);q.onsuccess=()=>r(q.result)}));
+const iset=(st,k,v)=>tx(st,'readwrite',s=>{s.put(v,k)});
+const iall=st=>tx(st,'readonly',s=>new Promise(r=>{const out=[];const c=s.openCursor();c.onsuccess=()=>{const x=c.result;if(!x)return r(out);out.push([x.key,x.value]);x.continue()}}));
+
+function derive(){
+ COLS.forEach(c=>S.data[c]=[]);S.auto={};S.wash={c:{}};
+ for(const r of R.values()){if(r.d)continue;const[c,id]=r.k.split('/');
+  if(c==='meta'){if(id==='auto')S.auto={...r.data};if(id==='wash')S.wash={c:{},...r.data}}
+  else if(S.data[c])S.data[c].push({...r.data,id})}}
+async function saveRec(r,{sync=true}={}){
+ R.set(r.k,r);const box=await encJ({d:r.d?1:0,data:r.data});
+ await iset('rec',r.k,{u:r.u,d:r.d?1:0,...box,dirty:sync?1:0});
+ if(sync)Sync.kick();
+}
+async function put(col,id,obj){
+ const u=new Date().toISOString();obj={...obj,geaendert:u};
+ try{await saveRec({k:col+'/'+id,u,d:0,data:obj})}catch(e){toast('Speichern fehlgeschlagen.');return false}
+ derive();render();return true}
+async function del(col,id){
+ const u=new Date().toISOString();
+ try{await saveRec({k:col+'/'+id,u,d:1,data:{}})}catch{toast('Löschen fehlgeschlagen.');return false}
+ derive();render();return true}
+function putMeta(key,obj){return put('meta',key,obj).then(ok=>{derive();render();return ok})}
+/* Zusammenführen fremder Stände: neuerer Zeitstempel gewinnt (auch für Löschungen) */
+async function mergeRemote(list){let n=0;
+ for(const x of list){const mine=R.get(x.k);if(mine&&mine.u>=x.u)continue;
+  let body;try{body=await decJ(x)}catch{continue}
+  R.set(x.k,{k:x.k,u:x.u,d:body.d?1:0,data:body.data||{}});await iset('rec',x.k,{u:x.u,d:body.d?1:0,iv:x.iv,ct:x.ct,dirty:0});n++}
+ if(n){derive();render()}return n}
+
+/* Dateien */
+const urlCache=new Map();
+async function saveFile(blob){const id=uid();const box=await enc(new Uint8Array(await blob.arrayBuffer()));await iset('files',id,{type:blob.type,...box,dirty:1});Sync.kick();return id}
+async function fileBlob(id){if(!id)return null;let f=await iget('files',id);if(!f&&Sync.getFile){f=await Sync.getFile(id);if(f)await iset('files',id,{...f,dirty:0})}if(!f)return null;return new Blob([await dec(f)],{type:f.type||''})}
+async function fileUrl(id){if(urlCache.has(id))return urlCache.get(id);const p=fileBlob(id).then(b=>b?URL.createObjectURL(b):'');urlCache.set(id,p);return p}
+function hydrate(root=document){root.querySelectorAll('[data-file]:not([data-done])').forEach(async el=>{el.dataset.done='1';const u=await fileUrl(el.dataset.file);if(!u)return;if(el.tagName==='IMG')el.src=u;else el.href=u})}
+
+/* Abgleich: ohne Konfiguration nur dieses Gerät */
+let Sync={name:'',kick(){},getFile:null,async now(){}};
+
+/* Entsperren */
+function banner(t){const b=$('banner');b.style.display=t?'block':'none';b.textContent=t||''}
+function invite(){try{const m=location.hash.match(/^#einladung=([A-Za-z0-9_\-]+)$/);if(!m)return null;const j=JSON.parse(td.decode(unb64(m[1].replace(/-/g,'+').replace(/_/g,'/'))));if(/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(j.url)&&j.anon&&j.email)return j}catch{}return null}
+function inviteLink(cfg){const t=b64(te.encode(JSON.stringify({url:cfg.url,anon:cfg.anon,email:cfg.email}))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');return location.origin+location.pathname+'#einladung='+t}
+async function unlock(pass,cfg,first){
+ let meta=await iget('kv','meta');
+ if(cfg){
+  try{await sbConnect(cfg,pass,first);const remote=await sharedMeta();
+   if(remote&&remote.salt){meta=remote;await iset('kv','meta',meta)}
+   else if(first){const salt=meta?meta.salt:b64(crypto.getRandomValues(new Uint8Array(16)));KEY=await deriveKey(pass,salt);meta={salt,check:await encJ('z3-ok')};await iset('kv','meta',meta);await putSharedMeta(meta)}
+   await iset('kv','cfg',cfg);Sync=SyncSB;
+  }catch(e){console.error(e);if(!meta){toast(e&&/invalid login/i.test(e.message||'')?'Passwort oder Zugang falsch.':'Verbindung zu Supabase fehlgeschlagen.');return false}SB=null;toast('Offline – du arbeitest mit dem Stand auf diesem Gerät.');Sync=SyncSB}
+ }
+ if(!meta){const salt=b64(crypto.getRandomValues(new Uint8Array(16)));KEY=await deriveKey(pass,salt);meta={salt,check:await encJ('z3-ok')};await iset('kv','meta',meta)}
+ else{KEY=await deriveKey(pass,meta.salt);try{if(await decJ(meta.check)!=='z3-ok')throw 0}catch{KEY=null;toast('Falsches Passwort');return false}}
+ for(const[k,v]of await iall('rec')){try{const b=await decJ(v);R.set(k,{k,u:v.u,d:b.d?1:0,data:b.data||{}})}catch{}}
+ derive();S.mode='open';$('lock').close();if(invite())history.replaceState(null,'',location.pathname+'#uebersicht');
+ $('hSync').textContent=SB?'Gemeinsam, Ende-zu-Ende verschlüsselt':'Verschlüsselt auf diesem Gerät';render();Sync.now();return true}
+async function lockScreen(){
+ const meta=await iget('kv','meta').catch(()=>null);const saved=await iget('kv','cfg').catch(()=>null);const inv=invite();
+ const cfg=saved||inv;const first=!meta;
+ $('lockF').innerHTML=`<h3>${first?(inv?'Gemeinsame Garage beitreten':'Willkommen'):'Entsperren'}</h3>
+ ${first&&!inv?`<p class="tip">Für gemeinsame Daten die Supabase-Angaben aus der Anleitung eintragen. Ohne sie bleiben die Daten nur auf diesem Gerät.</p>
+ <label>Supabase-URL<input id="cUrl" placeholder="https://xxxx.supabase.co" value="${esc(cfg?cfg.url:'')}" autocomplete="off"></label>
+ <label>Anon-Key (public)<input id="cAnon" value="${esc(cfg?cfg.anon:'')}" autocomplete="off"></label>
+ <label>Gemeinsame E-Mail<input id="cMail" type="email" value="${esc(cfg?cfg.email:'')}" autocomplete="off"></label>`:''}
+ ${inv&&first?'<p class="tip">Einladung erkannt. Gib das gemeinsame Passwort ein, das du bekommen hast.</p>':''}
+ <label>${first&&!inv?'Gemeinsames Passwort festlegen':'Gemeinsames Passwort'}<input type="password" id="pw1" autocomplete="${first&&!inv?'new-password':'current-password'}" required minlength="10"></label>
+ ${first&&!inv?'<label>Wiederholen<input type="password" id="pw2" autocomplete="new-password"></label><p class="tip">Mit diesem Passwort wird alles verschlüsselt, bevor es das Handy verlässt. Es lässt sich nicht wiederherstellen – sicher aufschreiben.</p>':''}
+ <div class="row"><button class="btn" value="ok">${first?'Los geht’s':'Entsperren'}</button></div>`;
+ $('lock').showModal();
+ $('lockF').onsubmit=async e=>{e.preventDefault();const p=$('pw1').value;
+  if($('pw2')&&p!==$('pw2').value){toast('Passwörter stimmen nicht überein');return}
+  let c=cfg;if($('cUrl')){const u=$('cUrl').value.trim().replace(/\/$/,''),a=$('cAnon').value.trim(),m=$('cMail').value.trim();
+   if(u||a||m){if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(u)||!a||!m){toast('Supabase-Angaben unvollständig');return}c={url:u,anon:a,email:m}}else c=null}
+  const btn=$('lockF').querySelector('button');btn.disabled=true;btn.textContent='Einen Moment …';
+  const ok=await unlock(p,c,first&&!inv?true:false).catch(err=>{console.error(err);toast('Fehler beim Entsperren');return false});
+  if(!ok){btn.disabled=false;btn.textContent=first?'Los geht’s':'Entsperren'}}
+ $('lock').addEventListener('cancel',e=>e.preventDefault());
+}
+
+/* ---------- Abgleich über Supabase (nur verschlüsselte Daten verlassen das Gerät) ---------- */
+let SB=null,sbReady=null;
+function sbLib(){return sbReady||(sbReady=loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js').then(()=>window.supabase))}
+async function authPw(pass,email){const base=await crypto.subtle.importKey('raw',te.encode(pass),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:te.encode('z3garage-login:'+email.toLowerCase()),iterations:600000,hash:'SHA-256'},base,256);return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+async function sbConnect(cfg,pass,allowSignup){
+ const lib=await sbLib();SB=lib.createClient(cfg.url,cfg.anon,{auth:{persistSession:true,storageKey:'z3garage-auth'}});
+ const pw=await authPw(pass,cfg.email);
+ let r=await SB.auth.signInWithPassword({email:cfg.email,password:pw});
+ if(r.error&&allowSignup){const s=await SB.auth.signUp({email:cfg.email,password:pw});if(s.error)throw s.error;r=await SB.auth.signInWithPassword({email:cfg.email,password:pw})}
+ if(r.error)throw r.error;return SB}
+const SyncSB={
+ name:'Supabase',busy:false,again:false,t:null,
+ kick(){if(!SB)return;clearTimeout(this.t);this.t=setTimeout(()=>this.now(),1500)},
+ async now(){
+  if(!SB||!KEY)return;if(this.busy){this.again=true;return}this.busy=true;
+  try{
+   $('hSync').textContent='Gleiche ab …';
+   // 1. holen
+   const last=(await iget('kv','lastPull'))||'1970-01-01T00:00:00Z';const lp=Date.parse(String(last).replace(/(\.\d{3})\d+/,'$1'));const since=new Date((isNaN(lp)?0:lp)-60000).toISOString();let max=last,page=0;
+   for(;;){const{data,error}=await SB.from('records').select('k,u,d,iv,ct,updated_at').gt('updated_at',since).order('updated_at').range(page*500,page*500+499);if(error)throw error;
+    await mergeRemote(data.map(x=>({k:x.k,u:x.u,iv:x.iv,ct:x.ct})));data.forEach(x=>{if(x.updated_at>max)max=x.updated_at});if(data.length<500)break;page++}
+   await iset('kv','lastPull',max);
+   // 2. Dateien hochladen
+   for(const[id,f]of await iall('files')){if(!f.dirty)continue;const body=new Blob([JSON.stringify({type:f.type,iv:f.iv,ct:f.ct})],{type:'application/json'});
+    const{error}=await SB.storage.from('files').upload(id+'.json',body,{upsert:true});if(error)throw error;await iset('files',id,{...f,dirty:0})}
+   // 3. Einträge hochladen (nur wenn unserer neuer ist)
+   const dirty=(await iall('rec')).filter(([,v])=>v.dirty);
+   for(let i=0;i<dirty.length;i+=200){const chunk=dirty.slice(i,i+200).map(([k,v])=>({k,u:v.u,d:v.d,iv:v.iv,ct:v.ct}));
+    const{error}=await SB.rpc('put_records',{rows:chunk});if(error)throw error;
+    for(const[k,v]of dirty.slice(i,i+200))await iset('rec',k,{...v,dirty:0})}
+   $('hSync').textContent='Abgeglichen '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});banner('');
+  }catch(e){console.error(e);$('hSync').textContent='Offline – Änderungen werden später abgeglichen';}
+  finally{this.busy=false;if(this.again){this.again=false;this.kick()}}
+ },
+ async getFile(id){if(!SB)return null;const{data,error}=await SB.storage.from('files').download(id+'.json');if(error||!data)return null;return JSON.parse(await data.text())}
+};
+async function sharedMeta(){ // gemeinsames Salz + Prüfwert liegen (unverschlüsselt, aber ohne Inhalt) in kv
+ const{data,error}=await SB.from('kv').select('v').eq('k','meta').maybeSingle();if(error)throw error;return data&&data.v}
+async function putSharedMeta(v){const{error}=await SB.from('kv').upsert({k:'meta',v});if(error)throw error}
+addEventListener('online',()=>SyncSB.kick());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')SyncSB.kick()});
+setInterval(()=>{if(document.visibilityState==='visible')SyncSB.kick()},60000);
+
+/* ---------- Berechnungen ---------- */
+const kmNow=()=>Math.max(+S.auto.kmStand||0,...S.data.fahrten.map(f=>+f.kmEnde||0),...S.data.wartung.map(w=>+w.km||0));
+const byDate=(a,k='datum')=>[...a].sort((x,y)=>String(y[k]||'').localeCompare(String(x[k]||''))||String(y.geaendert||'').localeCompare(String(x.geaendert||'')));
+const yr=s=>s?+String(s).slice(0,4):0;
+function costs(y){
+ const m={};KAT.forEach(k=>m[k]=0);
+ S.data.kosten.filter(k=>yr(k.datum)===y).forEach(k=>m[k.kat||'Sonstiges']+=+k.betrag||0);
+ S.data.wartung.filter(w=>yr(w.datum)===y&&+w.kosten).forEach(w=>m[w.kat||'Werkstatt']+=+w.kosten);
+ S.data.fahrten.filter(f=>yr(f.datum)===y&&+f.tankEuro).forEach(f=>m.Sprit+=+f.tankEuro);
+ return m}
+function kmYear(y){const f=S.data.fahrten.filter(x=>yr(x.datum)===y);return f.reduce((s,x)=>s+(+x.kmEnde&&+x.kmStart?(+x.kmEnde-+x.kmStart):0),0)}
+function lastDone(p,dk,kk){ // letzter Termin aus Wartung oder Auto-Feldern
+ let best={datum:S.auto[dk]||'',km:+S.auto[kk]||0,src:'Auto'};
+ S.data.wartung.forEach(w=>{if((w.punkte||[]).includes(p)&&w.datum&&w.datum>=(best.datum||'')){best={datum:w.datum,km:+w.km||0,src:w.titel}}});
+ return best}
+function dueDates(){ // für Übersicht und Kalender
+ const a=S.auto,out={};
+ const hu=lastDone('HU / TÜV','huDatum','');
+ if(hu.datum&&hu.src!=='Auto'){const d=pd(hu.datum);out.hu=new Date(d.getFullYear()+2,d.getMonth()+1,0)}
+ else if(a.tuev){const[y,m]=a.tuev.split('-').map(Number);out.hu=new Date(y,m,0)}
+ const oel=lastDone('Ölwechsel','oelDatum','oelKm');if(oel.datum){const d=pd(oel.datum);d.setMonth(d.getMonth()+(+a.oelMonInt||12));out.oel=d;out.oelKm=oel.km?oel.km+(+a.oelKmInt||10000):0}
+ else if(oel.km)out.oelKm=oel.km+(+a.oelKmInt||10000);
+ const br=lastDone('Bremsflüssigkeit','bremsDatum','');if(br.datum){const d=pd(br.datum);d.setFullYear(d.getFullYear()+2);out.brems=d}
+ if(a.versFaellig)out.vers=pd(a.versFaellig);
+ return out}
+function dueRows(){
+ const a=S.auto,r=[],now=pd(today()),km=kmNow(),D=dueDates();
+ const my=d=>d.toLocaleDateString('de-DE',{month:'2-digit',year:'numeric'});
+ const cls=d=>d<0?'bad':d<45?'soon':'good';
+ if(D.hu){const d=Math.round((D.hu-now)/864e5);r.push(['HU / TÜV',my(D.hu)+(d<0?' – überfällig':''),cls(d)])}else r.push(['HU / TÜV','nicht eingetragen','mute']);
+ if(D.oel||D.oelKm){let t=[],c='good';
+  if(D.oelKm&&km){const rest=D.oelKm-km;t.push(rest<0?`${num(-rest)} km drüber`:`noch ${num(rest)} km`);if(rest<0)c='bad';else if(rest<1000)c='soon'}
+  if(D.oel){const d=Math.round((D.oel-now)/864e5);t.push('bis '+my(D.oel));if(d<0)c='bad';else if(d<45&&c!=='bad')c='soon'}
+  r.push(['Ölwechsel',t.join(' · '),c])}else r.push(['Ölwechsel','unbekannt – bei der nächsten Rechnung anhaken','mute']);
+ if(D.brems){const d=Math.round((D.brems-now)/864e5);r.push(['Bremsflüssigkeit','bis '+my(D.brems),cls(d)])}else r.push(['Bremsflüssigkeit','alle 2 Jahre, letzter Wechsel unbekannt','mute']);
+ if(D.vers){const d=Math.round((D.vers-now)/864e5);r.push(['Versicherung',fd(a.versFaellig),d<0?'mute':d<45?'soon':'good'])}
+ return r}
+
+/* ---------- Darstellung ---------- */
+const prioN=p=>+(String(p||'2')[0]);
+function item(col,x,t,r,sub,note){return `<div class="item" data-ed="${col}" data-id="${esc(x.id)}" tabindex="0" role="button"><div class="t">${t}</div><div class="r">${r||''}</div>${sub?`<div class="mute" style="grid-column:1/-1;font-size:15px">${sub}</div>`:''}${note?`<div class="n">${esc(note)}</div>`:''}</div>`}
+const empty=t=>`<p class="mute">${t}</p>`;
+function mItem(m){return item('maengel',m,esc(m.titel),`<span class="tag p${prioN(m.prio)}">P${prioN(m.prio)}</span>`,`${esc(m.bereich||'')}${m.bereich?' · ':''}<span class="tag st-${esc(m.status||'offen').replace(/ /g,'')}">${esc(m.status||'offen')}</span>${m.datum?' · seit '+fd(m.datum):''}`,m.notiz)}
+
+function render(){
+ const km=kmNow();$('hKm').textContent=km?num(km):'–';
+ $('hSub').textContent=['M52 · 193 PS · Bauzeit 04/1999 – 05/2000',S.auto.kennzeichen].filter(Boolean).join(' · ');
+ const ro=S.mode!=='open';document.querySelectorAll('[data-new],#washDone,#washReset,#autoEdit,#impBtn').forEach(b=>b.disabled=ro);
+ // Übersicht
+ $('oDue').innerHTML=dueRows().map(([a,b,c])=>`<div><span>${a}</span><span class="${c}">${esc(b)}</span></div>`).join('');
+ const open=S.data.maengel.filter(m=>m.status!=='erledigt').sort((a,b)=>prioN(a.prio)-prioN(b.prio));
+ $('oMaengel').innerHTML=open.slice(0,5).map(mItem).join('')||empty('Keine offenen Mängel.');
+ const y=new Date().getFullYear(),c=costs(y),fix=(+S.auto.steuer||0)+(+S.auto.vers||0),tot=Object.values(c).reduce((a,b)=>a+b,0);
+ $('oKosten').innerHTML=`<div class="big">${eur(tot)}</div><div class="mute">ausgegeben ${y} · ${num(kmYear(y))} km im Fahrtenbuch</div><div class="mute">Fixkosten ${eur(fix)} / Jahr</div>`;
+ const lw=byDate(S.data.wartung)[0],lf=byDate(S.data.fahrten)[0],lwa=byDate(S.data.waeschen)[0];
+ $('oLast').innerHTML=[['Wartung',lw?`${esc(lw.titel)} · ${fd(lw.datum)}`:'–'],['Fahrt',lf?`${fd(lf.datum)} · ${esc(lf.fahrer||'')}`:'–'],['Wäsche',lwa?fd(lwa.datum):'–']].map(([a,b])=>`<div><span>${a}</span><span>${b}</span></div>`).join('');
+ const tm=nextTermin();
+ $('oTermin').innerHTML=tm?`<div class="item" data-ed="termine" data-id="${esc(tm.id)}" tabindex="0" role="button"><div class="t">${esc(tm.titel)}</div><div class="r">${tm.datum?fd(tm.datum)+(tm.zeit?' '+esc(tm.zeit):''):'Datum offen'}</div>${tm.werkstatt?`<div class="mute" style="grid-column:1/-1;font-size:15px">${esc(tm.werkstatt)}</div>`:''}</div><ul class="tlist">${terminPunkte(tm).map(t=>`<li>${esc(t)}</li>`).join('')}</ul><div class="row" style="margin-top:8px"><button class="btn alt sm" id="tmCopy">Liste kopieren</button></div>`:empty('Kein Termin geplant.');
+ // Mängel
+ const fl=['offen','alle','erledigt'];$('mFilter').innerHTML=fl.map(f=>`<button data-mf="${f}" class="${S.mf===f?'on':''}">${f==='offen'?'Offen':f==='alle'?'Alle':'Erledigt'}</button>`).join('');
+ const ml=S.data.maengel.filter(m=>S.mf==='alle'||(S.mf==='erledigt'?m.status==='erledigt':m.status!=='erledigt')).sort((a,b)=>prioN(a.prio)-prioN(b.prio)||String(b.datum||'').localeCompare(String(a.datum||'')));
+ $('mList').innerHTML=ml.map(mItem).join('')||empty('Nichts in dieser Ansicht.');
+ // Wartung
+ const wl=byDate(S.data.wartung);
+ $('wList').innerHTML=wl.map(w=>item('wartung',w,esc(w.titel),+w.kosten?eur(w.kosten):'',`${fd(w.datum)}${w.km?' · '+num(w.km)+' km':''} · ${esc(w.art||'')} · ${esc(w.wer||'')}${w.werkstatt?' ('+esc(w.werkstatt)+')':''}${(w.punkte||[]).length?' · '+esc(w.punkte.join(', ')):''}${(w.fotos||[]).length?' · '+w.fotos.length+' Fotos':''}`,w.notiz)).join('')||empty('Noch keine Einträge. Trag ein, was du über die bisherige Historie weißt, z. B. aus dem Scheckheft.');
+ $('wSum').textContent=wl.length?`${wl.length} Einträge · zusammen ${eur(wl.reduce((s,w)=>s+(+w.kosten||0),0))}`:'';
+ // Waschen
+ const ch=S.wash.c||{};
+ $('washSteps').innerHTML=WASH.map((s,si)=>{const done=s.i.filter((_,ii)=>ch[si+'-'+ii]).length;return `<div class="step"><h3><span>${si+1}</span>${esc(s.t)}<span class="prog">${done}/${s.i.length}</span></h3><p class="tip">${esc(s.p)}</p>${s.i.map((t,ii)=>{const k=si+'-'+ii;return `<label class="chk ${ch[k]?'done':''}"><input type="checkbox" data-w="${k}" ${ch[k]?'checked':''} ${ro?'disabled':''}><span>${esc(t)}</span></label>`}).join('')}${s.n?`<p class="tip">${esc(s.n)}</p>`:''}</div>`}).join('');
+ const nAll=WASH.reduce((a,s)=>a+s.i.length,0),nDone=Object.values(ch).filter(Boolean).length;
+ $('washInfo').textContent=nDone?`${nDone} von ${nAll} Punkten erledigt${S.wash.von?' · gestartet '+new Date(S.wash.von).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}`:'Kärcher Clean Park SB-Box · Zwei-Eimer-Handwäsche · keine Schaumbürste auf den Lack';
+ $('prod').innerHTML=PROD.map(([a,b])=>`<div><b>${esc(a)}</b><div class="mute">${esc(b)}</div></div>`).join('');
+ $('washLog').innerHTML=byDate(S.data.waeschen).slice(0,8).map(w=>item('waeschen',w,fd(w.datum),w.wax==='ja'?'<span class="tag">+ Wax</span>':'',esc(w.wer||''),w.notiz)).join('')||empty('Noch keine Wäsche eingetragen.');
+ // Kosten
+ const ky=S.year,kc=costs(ky),kt=Object.values(kc).reduce((a,b)=>a+b,0),max=Math.max(1,...Object.values(kc)),kky=kmYear(ky);
+ $('kYear').textContent=ky;$('kTotal').textContent=eur(kt);
+ $('kPerKm').textContent=kky?`${eur(kt/kky)} pro km (${num(kky)} km laut Fahrtenbuch)`:'Kosten pro km erscheinen, sobald Fahrten mit km eingetragen sind.';
+ $('kFix').textContent=eur(fix);$('kFixM').textContent=fix?`${eur(fix/12)} pro Monat · als Ausgabe eintragen, wenn bezahlt`:'Steuer und Versicherung unter „Auto“ eintragen';
+ $('kBars').innerHTML=KAT.filter(k=>kc[k]).map(k=>`<div class="bar"><span>${k}</span><i style="width:${(kc[k]/max*100).toFixed(1)}%"></i><b>${eur(kc[k])}</b></div>`).join('')||empty('Noch keine Ausgaben in diesem Jahr.');
+ $('kList').innerHTML=byDate(S.data.kosten.filter(k=>yr(k.datum)===ky)).map(k=>item('kosten',k,esc(k.titel),eur(k.betrag),`${fd(k.datum)} · ${esc(k.kat||'')}`,k.notiz)).join('')||empty('Keine einzelnen Ausgaben in diesem Jahr.');
+ // Fahrten
+ const fl2=byDate(S.data.fahrten);
+ $('fList').innerHTML=fl2.map(f=>{const d=+f.kmEnde&&+f.kmStart?+f.kmEnde-+f.kmStart:0;const parts=[f.zweck,f.kmStart||f.kmEnde?(f.kmStart?num(f.kmStart)+' → ':'')+(f.kmEnde?num(f.kmEnde)+' km':''):'',+f.liter?`getankt ${num(f.liter)} l${+f.tankEuro?' für '+eur(f.tankEuro):''}`:''].filter(Boolean).map(esc);return item('fahrten',f,`${fd(f.datum)}${f.fahrer?' · '+esc(f.fahrer):''}`,d?num(d)+' km':'',parts.join(' · '),f.notiz)}).join('')||empty('Noch keine Fahrten. Tankstopps gehen auch schnell über „Getankt“ auf der Übersicht.');
+ const tl=S.data.fahrten.reduce((s,f)=>s+(+f.liter||0),0),tk=S.data.fahrten.reduce((s,f)=>s+(+f.kmEnde&&+f.kmStart?+f.kmEnde-+f.kmStart:0),0);
+ const drv={};S.data.fahrten.forEach(f=>{const d=+f.kmEnde&&+f.kmStart?+f.kmEnde-+f.kmStart:0;drv[f.fahrer||'?']=(drv[f.fahrer||'?']||0)+d});
+ $('fSum').textContent=fl2.length?`${fl2.length} Fahrten · ${num(tk)} km${tl&&tk?` · Verbrauch ca. ${(tl/tk*100).toLocaleString('de-DE',{maximumFractionDigits:1})} l/100 km`:''} · ${Object.entries(drv).map(([n,k])=>n+': '+num(k)+' km').join(', ')}`:'';
+ // Teile
+ const tfl=['offen','alle','verbaut'];$('tFilter').innerHTML=tfl.map(f=>`<button data-tf="${f}" class="${S.tf===f?'on':''}">${f==='offen'?'Offen':f==='alle'?'Alle':'Verbaut'}</button>`).join('');
+ const tpl=S.data.teile.filter(t=>S.tf==='alle'||(S.tf==='verbaut'?t.status==='verbaut':t.status!=='verbaut')).sort((a,b)=>TSTAT.indexOf(a.status)-TSTAT.indexOf(b.status)||String(a.name).localeCompare(String(b.name)));
+ $('tList').innerHTML=tpl.map(t=>item('teile',t,esc(t.name)+(t.teilenummer?` <span class="mute" style="font-weight:400">· ${esc(t.teilenummer)}</span>`:''),+t.preis?eur((+t.preis)*(+t.menge||1)):'',`<span class="tag">${esc(t.status||'gesucht')}</span>${t.hersteller?' · '+esc(t.hersteller):''}${t.fuer?' · für '+esc(t.fuer):''}${t.quelle?' · '+(/^https:\/\//.test(t.quelle)?`<a href="${esc(t.quelle)}" target="_blank" rel="noopener">Link</a>`:esc(t.quelle)):''}`,t.notiz)).join('')||empty('Noch keine Teile. Teilenummern findest du z. B. bei RealOEM.');
+ const offen=S.data.teile.filter(t=>t.status!=='verbaut');$('tSum').textContent=offen.length?`${offen.length} offene Teile · ca. ${eur(offen.reduce((s,t)=>s+(+t.preis||0)*(+t.menge||1),0))}`:'';
+ // Dokumente
+ const dt=['Alle',...DTYP.filter(t=>S.data.dokumente.some(d=>d.typ===t))];
+ $('dFilter').innerHTML=dt.length>2?dt.map(t=>`<button data-df="${esc(t)}" class="${S.df===t?'on':''}">${esc(t)}</button>`).join(''):'';
+ $('dList').innerHTML=byDate(S.data.dokumente.filter(d=>S.df==='Alle'||d.typ===S.df)).map(d=>{const img=/^image\//.test(d.contentType||'')&&d.assetId;const st=d.status==='lese'?'<span class="tag">wird gelesen …</span>':d.status==='fehler'?'<span class="tag p1">nicht gelesen</span>':'';
+  return `<div class="item doc" data-ed="dokumente" data-id="${esc(d.id)}" tabindex="0" role="button">${img?`<img class="th" alt="" data-file="${esc(d.assetId)}">`:`<div class="th">${d.assetId?'PDF':'–'}</div>`}<div><div class="t">${esc(d.titel)}</div><div class="mute" style="font-size:15px">${esc(d.typ||'')}${d.datum?' · '+fd(d.datum):''}</div>${d.zusammenfassung?`<div class="mute" style="font-size:15px">${esc(d.zusammenfassung)}</div>`:''}</div><div>${st}</div></div>`}).join('')||empty('Noch keine Dokumente.');hydrate($('dList'));
+ $('upLbl').style.display=ro?'none':'';
+ // Auto
+ const a=S.auto,L=Object.fromEntries(F.auto.f.map(f=>[f[0],f[1]]));
+ const show=[['kennzeichen'],['saison'],['kmStand',v=>num(v)+' km'+(a.kmDatum?' ('+fd(a.kmDatum)+')':'')],['tuev',v=>v.split('-').reverse().join('/')],['oelDatum',fd],['oelKm',v=>num(v)+' km'],['bremsDatum',fd],['steuer',eur],['vers',eur],['versAnb'],['kaufdatum',fd],['kaufpreis',eur],['notiz']];
+ $('aData').innerHTML=show.map(([k,f])=>`<div><span class="mute">${esc(L[k].replace(/ \(.*\)/,''))}</span><span style="text-align:right;white-space:pre-wrap">${a[k]?esc(f?f(a[k]):a[k]):'<span class="mute">–</span>'}</span></div>`).join('');
+ document.querySelectorAll('nav a').forEach(n=>n.classList.toggle('on',n.dataset.t===view()));
+}
+
+/* ---------- Formular ---------- */
+let cur=null;
+function names(){return [...new Set([...S.data.fahrten.map(f=>f.fahrer),...S.data.waeschen.map(w=>w.wer)].filter(Boolean))]}
+function openForm(col,id,draft){
+ const def=F[col],x=id?(S.data[col]||[]).find(r=>r.id===id)||{}:col==='auto'?S.auto:{};
+ const v=draft||{...x};
+ if(!id&&!draft&&col!=='auto'){if(def.f.some(f=>f[0]==='datum'))v.datum=today();if(col==='maengel'){v.status='offen';v.prio='2 – mittel'}
+  if(col==='fahrten'){v.fahrer=ls.get('z3-fahrer')||'';const last=byDate(S.data.fahrten)[0];if(last&&last.kmEnde)v.kmStart=last.kmEnde}
+  if(col==='waeschen'){v.wer=ls.get('z3-fahrer')||''}
+  if(col==='wartung'){const k=kmNow();if(k)v.km=k}
+  if(col==='teile'){v.status='gesucht';v.menge=1}
+  if(col==='termine'){v.status='geplant'}
+  if(col==='tanken'){v.fahrer=ls.get('z3-fahrer')||''}}
+ cur={col,store:def.store||col,id:id||(col==='auto'?'auto':uid()),isNew:!id,fotos:(col==='wartung'||col==='maengel')?[...(v.fotos||[])]:null};
+ const fields=def.f.map(([k,l,t,req,opt,list])=>{const val=v[k]??'';const at=`id="f-${k}" name="${k}" ${req?'required':''} ${ro()?'disabled':''}`;
+  if(t==='select')return `<label>${esc(l)}<select ${at}>${opt.map(o=>`<option ${o===val?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
+  if(t==='textarea')return `<label>${esc(l)}<textarea ${at}>${esc(val)}</textarea></label>`;
+  if(t==='checks'){const arr=Array.isArray(val)?val:[];return `<div><div style="font-weight:600;font-size:15px;margin-bottom:4px">${esc(l)}</div><div class="chks">${opt.map(o=>`<label><input type="checkbox" name="${k}" value="${esc(o)}" ${arr.includes(o)?'checked':''} ${ro()?'disabled':''}>${esc(o)}</label>`).join('')}</div></div>`}
+  return `<label>${esc(l)}<input type="${t}" ${t==='number'?'step="any" inputmode="decimal"':''} ${list?`list="${list}"`:''} value="${esc(val)}" ${at}></label>`}).join('');
+ const extra=(col==='dokumente'&&id?docExtra(x):col==='maengel'&&id?helpExtra(x):col==='termine'?terminExtra(x):'');
+ const photoBlock=cur.fotos?`<div><div style="font-weight:600;font-size:15px;margin-bottom:6px">Fotos</div><div class="ph" id="phList"></div><div class="row" style="margin-top:8px"><button type="button" class="btn alt sm" data-ph="vorher">+ Vorher</button><button type="button" class="btn alt sm" data-ph="nachher">+ Nachher</button>${col==='maengel'?'<button type="button" class="btn alt sm" data-ph="befund">+ Befund</button>':''}</div></div>`:'';
+ $('frm').innerHTML=`<h3>${cur.isNew&&col!=='auto'?'Neu: ':''}${esc(def.name)}</h3>${extra}${fields}${photoBlock}<datalist id="mangelList">${S.data.maengel.filter(m=>m.status!=='erledigt').map(m=>`<option value="${esc(m.titel)}">`).join('')}</datalist><datalist id="fahrerList">${names().map(n=>`<option value="${esc(n)}">`).join('')}</datalist><div class="row"><button class="btn" value="save" ${ro()?'disabled':''}>Speichern</button><button class="btn alt" value="cancel" formnovalidate>Abbrechen</button><span class="sp"></span>${!cur.isNew&&col!=='auto'?`<button class="btn red" value="del" formnovalidate id="delBtn" ${ro()?'disabled':''}>Löschen</button>`:''}</div>`;
+ $('dlg').showModal();drawPhotos();hydrate($('frm'));
+}
+const ro=()=>S.mode!=='open';
+function formVals(){const o={};new FormData($('frm')).forEach((v,k)=>{if(k==='punkte')(o[k]=o[k]||[]).push(v);else o[k]=v});if(cur&&F[cur.col]&&F[cur.col].f.some(f=>f[2]==='checks')&&!o.punkte)o.punkte=[];return o}
+$('frm').addEventListener('submit',async e=>{
+ e.preventDefault();const act=e.submitter&&e.submitter.value;
+ if(act==='cancel'){$('dlg').close();return}
+ if(cur.col==='import'){let d;try{d=JSON.parse($('f-imp').value)}catch{toast('Text ist kein gültiger Datenstand.');return}$('dlg').close();let n=0;for(const c of COLS)for(const r of (Array.isArray(d[c])?d[c]:[])){if(r&&typeof r==='object'&&r.id){const{id,...o}=r;if(await put(c,String(id),o))n++}}if(d.auto&&typeof d.auto==='object')await putMeta('auto',{...S.auto,...d.auto});toast(n+' Einträge eingespielt');return}
+ const K={...cur};
+ if(act==='del'){if(e.submitter.dataset.sure!=='1'){e.submitter.dataset.sure='1';e.submitter.textContent='Wirklich löschen?';return}
+  $('dlg').close();const rec=K.col==='dokumente'&&S.data.dokumente.find(d=>d.id===K.id);if(await del(K.store||K.col,K.id)){toast('Gelöscht');if(rec&&rec.assetId)tx('files','readwrite',s=>{s.delete(rec.assetId)}).catch(()=>{});if(rec&&rec.assetId&&SB)SB.storage.from('files').remove([rec.assetId+'.json']).catch(()=>{})}return}
+ if(!$('frm').reportValidity())return;
+ const o=formVals();
+ if(cur.col==='fahrten'&&o.kmStart&&o.kmEnde&&+o.kmEnde<+o.kmStart){toast('km Ende ist kleiner als km Start.');return}
+ if(o.fahrer)ls.set('z3-fahrer',o.fahrer);if(o.wer&&K.col==='waeschen')ls.set('z3-fahrer',o.wer);
+ $('dlg').close();
+ if(K.fotos)o.fotos=K.fotos;
+ let ok;if(K.col==='auto')ok=await putMeta('auto',{...S.auto,...o});else{const SC=K.store||K.col;const old=(S.data[SC]||[]).find(r=>r.id===K.id);const base=old&&(SC==='dokumente'||K.col!==SC)?(({id,...r})=>r)(old):{};if(K.col==='tanken'&&!old)o.zweck='Tanken';if(K.col==='dokumente'&&old&&o.titel!==old.titel)o.titelManuell=true;ok=await put(SC,K.id,{...base,...o});if(ok&&SC==='wartung'&&(o.punkte||[]).length)toast('Gespeichert – Erinnerungen aktualisiert')}
+ if(ok)toast('Gespeichert');
+});
+$('dlg').addEventListener('close',()=>{if(!$('dlg').open)cur=null;snapshot()});
+$('frm').addEventListener('input',snapshot);
+
+/* ---------- Dokumente ---------- */
+function docExtra(d){
+ const img=/^image\//.test(d.contentType||'');
+ const v=d.vorschlag||{};const sug=v.art==='wartung'||v.art==='kosten';
+ return `${d.assetId?(img?`<a data-file="${esc(d.assetId)}" target="_blank" rel="noopener"><img class="prev" alt="Dokument" data-file="${esc(d.assetId)}"></a>`:`<a class="btn alt" data-file="${esc(d.assetId)}" target="_blank" rel="noopener">PDF öffnen</a>`):''}
+ ${d.zusammenfassung?`<p style="margin:0">${esc(d.zusammenfassung)}</p>`:''}
+ <div class="row">${sug?`<button type="button" class="btn" data-act="${v.art}" data-id="${esc(d.id)}">${v.art==='wartung'?'Als Wartung übernehmen':'Als Ausgabe übernehmen'}</button>`:''}<button type="button" class="btn alt sm" data-act="wartung" data-id="${esc(d.id)}" ${sug&&v.art==='wartung'?'hidden':''}>→ Wartung</button><button type="button" class="btn alt sm" data-act="kosten" data-id="${esc(d.id)}" ${sug&&v.art==='kosten'?'hidden':''}>→ Ausgabe</button>${d.assetId?`<button type="button" class="btn alt sm" data-act="ocr" data-id="${esc(d.id)}">${d.text?'Neu lesen':'Text erkennen'}</button>`:''}</div>
+ ${d.text?`<details><summary>Erkannter Text</summary><pre>${esc(d.text)}</pre></details>`:''}`}
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+let pdfReady=null,tessReady=null;
+function pdfLib(){const b='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';return pdfReady||(pdfReady=loadScript(b+'pdf.min.js').then(()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc=b+'pdf.worker.min.js';return window.pdfjsLib}))}
+function tess(){return tessReady||(tessReady=loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js').then(()=>window.Tesseract.createWorker('deu')))}
+function canvasBlob(c,q=.85){return new Promise(r=>c.toBlob(r,'image/jpeg',q))}
+async function shrink(blob,max){const bm=await createImageBitmap(blob);const k=Math.min(1,max/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return canvasBlob(c)}
+async function pdfRead(blob,maxPages=6){
+ const lib=await pdfLib();const pdf=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;let text='';const imgs=[];
+ for(let i=1;i<=Math.min(pdf.numPages,maxPages);i++){const pg=await pdf.getPage(i);const tc=await pg.getTextContent();const t=tc.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('');
+  if(t.replace(/\s/g,'').length>40){text+=t+'\n\n';continue}
+  const vp=pg.getViewport({scale:2.5});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;imgs.push(await canvasBlob(c,.92))}
+ return{text,imgs}}
+const num2=s=>{s=String(s).replace(/\s/g,'');if(/,\d{2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');return parseFloat(s)};
+function guess(text){
+ const t=text.replace(/\r/g,'');const low=t.toLowerCase();
+ let datum='';const dm=t.match(/\b(\d{1,2})\.(\d{1,2})\.(\d{2,4})\b/);if(dm){let y=+dm[3];if(y<100)y+=2000;datum=`${y}-${String(dm[2]).padStart(2,'0')}-${String(dm[1]).padStart(2,'0')}`}
+ let betrag=null;const am=[...t.matchAll(/(gesamt|summe|brutto|zu zahlen|endbetrag|rechnungsbetrag|betrag)[^\d\n]{0,30}(\d{1,3}(?:[.\s]\d{3})*,\d{2}|\d+,\d{2})/gi)];
+ if(am.length)betrag=Math.max(...am.map(m=>num2(m[2])));else{const all=[...t.matchAll(/(\d{1,3}(?:\.\d{3})*,\d{2})\s*(€|eur)/gi)].map(m=>num2(m[1]));if(all.length)betrag=Math.max(...all)}
+ let km=null;const km1=t.match(/(km[- ]?stand|kilometerstand|laufleistung|km)\D{0,15}(\d{1,3}[.\s]?\d{3})\b/i);if(km1){const k=+km1[2].replace(/\D/g,'');if(k>1000&&k<999999)km=k}
+ const typ=/versicherung|beitrag.*rechnung|police/.test(low)?'Versicherung':/kraftfahrzeugsteuer|kfz-steuer|hauptzollamt/.test(low)?'Steuer':/gutachten|hauptuntersuchung|prüfbericht|tüv|dekra/.test(low)?'Gutachten / TÜV':/kaufvertrag/.test(low)?'Kaufvertrag':/rechnung|quittung|beleg/.test(low)?'Rechnung':'Sonstiges';
+ const work=/arbeitswert|arbeitslohn|lohn|montage|aw\b|reparatur|inspektion|ölwechsel|ausgetauscht|erneuert/.test(low);
+ const art=(typ==='Rechnung'&&work)||/ölwechsel|bremsflüssigkeit|hauptuntersuchung/.test(low)?'wartung':(betrag&&['Rechnung','Versicherung','Steuer'].includes(typ))?'kosten':'keins';
+ const first=t.split('\n').map(x=>x.trim()).find(x=>x.length>3)||'';
+ const kat=typ==='Versicherung'?'Versicherung':typ==='Steuer'?'Steuer':work?'Werkstatt':'Teile';
+ const punkte=[];if(/ölwechsel|motoröl|ölfilter|motorenöl/.test(low))punkte.push('Ölwechsel');if(/bremsflüssigkeit/.test(low))punkte.push('Bremsflüssigkeit');if(/hauptuntersuchung|§ ?29|\bhu\b/.test(low))punkte.push('HU / TÜV');if(/kühlmittel|kühlerfrostschutz/.test(low))punkte.push('Kühlmittel');if(/zündkerze/.test(low))punkte.push('Zündkerzen');if(/luftfilter/.test(low))punkte.push('Luftfilter');if(/mikrofilter|innenraumfilter|pollenfilter/.test(low))punkte.push('Mikrofilter');if(/keilrippenriemen|keilriemen/.test(low))punkte.push('Keilrippenriemen');
+ return{typ,datum,zusammenfassung:[typ,betrag?eur(betrag):'',km?num(km)+' km':''].filter(Boolean).join(' · '),vorschlag:{art,titel:'',datum,km,betrag,werkstatt:first.slice(0,60),kategorie:kat,notiz:'',punkte}}}
+async function patchDoc(id,o){const old=S.data.dokumente.find(d=>d.id===id);if(!old)return false;const{id:_,...r}=old;return put('dokumente',id,{...r,...o})}
+async function ocr(id,blob){
+ const d=S.data.dokumente.find(x=>x.id===id);if(!d)return;
+ try{
+  blob=blob||await fileBlob(d.assetId);if(!blob){toast('Datei ist auf diesem Gerät noch nicht da.');return}
+  await patchDoc(id,{status:'lese'});
+  let text='';
+  if(/pdf/.test(d.contentType||blob.type)){const r=await pdfRead(blob);text=r.text;if(r.imgs.length){const w=await tess();for(const im of r.imgs)text+=(await w.recognize(im)).data.text+'\n\n'}}
+  else{const w=await tess();text=(await w.recognize(await shrink(blob,2600))).data.text}
+  const g=guess(text);const cur0=S.data.dokumente.find(x=>x.id===id)||{};
+  await patchDoc(id,{status:'erkannt',typ:cur0.typ&&cur0.typ!=='Sonstiges'?cur0.typ:g.typ,datum:cur0.datum||g.datum,zusammenfassung:g.zusammenfassung,text:text.slice(0,60000),vorschlag:g.vorschlag});
+  toast('Dokument gelesen – bitte Vorschlag prüfen');
+  if(cur&&cur.col==='dokumente'&&cur.id===id&&$('dlg').open){$('dlg').close();openForm('dokumente',id)}
+ }catch(e){console.error(e);await patchDoc(id,{status:'fehler'});toast('Text konnte nicht gelesen werden. Später nochmal „Text erkennen“ tippen.')}
+}
+async function upload(files){
+ for(const f of files){
+  const pdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);
+  if(!pdf&&!/^image\//.test(f.type)){toast(f.name+': nur Fotos oder PDFs');continue}
+  toast('Speichere '+f.name+' …');
+  let blob=f;try{if(!pdf)blob=await shrink(f,2600)}catch{blob=f}
+  if(pdf)blob=new Blob([f],{type:'application/pdf'});
+  let fid;try{fid=await saveFile(blob)}catch{toast('Speichern fehlgeschlagen: '+f.name);continue}
+  const id=uid();
+  if(!await put('dokumente',id,{titel:f.name.replace(/\.[^.]+$/,'').slice(0,120),typ:'Sonstiges',datum:'',assetId:fid,contentType:blob.type,status:'neu'}))continue;
+  ocr(id,blob);
+ }
+}
+function docAct(act,id){
+ const d=S.data.dokumente.find(x=>x.id===id);if(!d)return;
+ if(act==='ocr'){ocr(id);toast('Lese Dokument … (beim ersten Mal lädt die Texterkennung kurz)');return}
+ const v=d.vorschlag||{};const note=[v.notiz,'Beleg: '+d.titel].filter(Boolean).join('\n');
+ $('dlg').close();
+ if(act==='wartung')openForm('wartung',null,{titel:v.titel||d.titel,datum:v.datum||d.datum||today(),km:v.km??'',art:'Reparatur',wer:v.werkstatt?'Werkstatt':'selbst',werkstatt:v.werkstatt||'',kosten:v.betrag??'',kat:v.kategorie==='Teile'?'Teile':'Werkstatt',punkte:v.punkte||[],notiz:note});
+ else openForm('kosten',null,{titel:v.titel||d.titel,datum:v.datum||d.datum||today(),betrag:v.betrag??'',kat:KAT.includes(v.kategorie)?v.kategorie:'Sonstiges',notiz:note});
+}
+$('upFile').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';upload(fs)});
+$('upLbl').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('upFile').click()}});
+
+/* ---------- Hilfe zu Mängeln ---------- */
+const LEITFADEN='https://claude.ai/artifact/BSWPf8qok3AYBHSR2t1y4J';
+function helpExtra(m){
+ const q=encodeURIComponent('BMW Z3 2.8 M52 '+(m.titel||''));const qd=encodeURIComponent('Z3 '+(m.titel||''));
+ const L=[['YouTube-Anleitungen','https://www.youtube.com/results?search_query='+q],['bmw-treff.de (Forum, deutsch)','https://www.google.com/search?q='+qd+'+site%3Abmw-treff.de'],['zroadster.com (Forum, englisch)','https://www.google.com/search?q='+q+'+site%3Azroadster.com'],['Websuche','https://www.google.com/search?q='+q],['RealOEM: Teile & Explosionszeichnungen','https://www.realoem.com/bmw/de/select'],['Leitfaden zum Z3',LEITFADEN]];
+ const own=String(m.links||'').split('\n').map(x=>x.trim()).filter(x=>/^https:\/\//.test(x));
+ return `<details><summary><b>Hilfe &amp; Anleitungen</b></summary><div class="list" style="margin-top:8px">${[...own.map(u=>[u.replace(/^https:\/\/(www\.)?/,'').slice(0,60),u]),...L].map(([t,u])=>`<a class="item" style="display:block" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}</div><p class="tip">Für eine Schritt-für-Schritt-Diagnose: Fehler mit Fotos im Claude-Projekt beschreiben und die Befunde hier als Notiz festhalten.</p></details>`}
+$('invBtn').addEventListener('click',async()=>{const c=await iget('kv','cfg');if(!c){$('invTip').textContent='Noch kein gemeinsamer Abgleich eingerichtet.';return}const l=inviteLink(c);$('invTip').textContent='Link (enthält kein Passwort): '+l;try{await navigator.clipboard.writeText(l);toast('Einladungslink kopiert')}catch{}});
+$('lockBtn').addEventListener('click',()=>location.reload());
+
+/* ---------- Termine, Kalender, Fotos ---------- */
+function nextTermin(){const t=today();return S.data.termine.filter(x=>x.status!=='erledigt').sort((a,b)=>String(a.datum||'9999').localeCompare(String(b.datum||'9999')))[0]}
+function terminPunkte(tm){const ex=String(tm.extra||'').split('\n').map(s=>s.trim()).filter(Boolean);const ms=S.data.maengel.filter(m=>m.status!=='erledigt').sort((a,b)=>prioN(a.prio)-prioN(b.prio)).map(m=>m.titel);return[...ms,...ex]}
+function terminExtra(x){return x&&x.id?`<p class="tip">Auf der Liste stehen automatisch alle offenen Mängel plus eure Zusatzpunkte.</p>`:''}
+function terminText(tm){const D=dueDates();const lines=[`${tm.titel}${tm.datum?' – '+fd(tm.datum):''}`,'BMW Z3 Coupé 2.8 (M52), EZ 10/1999, ca. '+num(kmNow())+' km'+(S.auto.kennzeichen?', '+S.auto.kennzeichen:''),'','Bitte ansehen:',...terminPunkte(tm).map(t=>'- '+t)];
+ const due=[];if(D.oel&&D.oel-pd(today())<120*864e5)due.push('Ölwechsel fällig bis '+fd(D.oel.toISOString().slice(0,10)));if(D.brems&&D.brems-pd(today())<120*864e5)due.push('Bremsflüssigkeit fällig');if(D.hu&&D.hu-pd(today())<120*864e5)due.push('HU fällig');if(due.length)lines.push('','Demnächst fällig:',...due.map(t=>'- '+t));return lines.join('\n')}
+function ymd(d){return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
+function icsEsc(s){return String(s).replace(/[\\,;]/g,m=>'\\'+m).replace(/\n/g,'\\n')}
+function buildIcs(){
+ const D=dueDates(),ev=[];const add=(id,d,title,desc,alarmDays=14)=>{if(!d||isNaN(d))return;const e=new Date(d);e.setDate(e.getDate()+1);ev.push(['BEGIN:VEVENT','UID:z3garage-'+id+'-'+ymd(d)+'@z3garage','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;VALUE=DATE:'+ymd(d),'DTEND;VALUE=DATE:'+ymd(e),'SUMMARY:'+icsEsc(title),'DESCRIPTION:'+icsEsc(desc),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(title),'TRIGGER:-P'+alarmDays+'D','END:VALARM','END:VEVENT'].join('\r\n'))};
+ add('hu',D.hu,'Z3: HU / TÜV fällig','Hauptuntersuchung bis Ende des Monats. Termin rechtzeitig machen.',30);
+ add('oel',D.oel,'Z3: Ölwechsel fällig','Ölwechsel laut Intervall'+(D.oelKm?' (oder bei '+num(D.oelKm)+' km)':'')+'. Danach Rechnung in der Z3-App fotografieren.');
+ add('brems',D.brems,'Z3: Bremsflüssigkeit wechseln','Alle 2 Jahre. Danach in der Z3-App eintragen.');
+ add('vers',D.vers,'Z3: Versicherung fällig','');
+ S.data.termine.filter(t=>t.status!=='erledigt'&&t.datum).forEach(t=>add('termin-'+t.id,pd(t.datum),'Z3: '+t.titel,terminText(t),2));
+ return ev.length?['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Z3 Garage//DE','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n'):''}
+$('icsBtn').addEventListener('click',async()=>{const t=buildIcs();if(!t){toast('Noch keine Fälligkeiten mit Datum bekannt.');return}const f=new File([t],'z3-erinnerungen.ics',{type:'text/calendar'});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Z3 Erinnerungen'});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)});
+document.addEventListener('click',async e=>{const b=e.target.closest('#tmCopy');if(!b)return;const tm=nextTermin();if(!tm)return;const t=terminText(tm);try{await navigator.clipboard.writeText(t);toast('Liste kopiert – z. B. in eine Mail an die Werkstatt einfügen')}catch{toast('Kopieren nicht möglich')}});
+$('qBeleg').addEventListener('click',()=>{location.hash='dokumente';$('upFile').click()});
+function drawPhotos(){const el=$('phList');if(!el||!cur||!cur.fotos)return;el.innerHTML=cur.fotos.map((f,i)=>`<figure><a data-file="${esc(f.id)}" target="_blank" rel="noopener"><img alt="${esc(f.art)}" data-file="${esc(f.id)}"></a><figcaption>${esc(f.art)}</figcaption><button type="button" data-phdel="${i}" aria-label="Foto entfernen">×</button></figure>`).join('')||'<span class="mute" style="font-size:15px">Noch keine Fotos.</span>';hydrate(el)}
+const phIn=document.createElement('input');phIn.type='file';phIn.accept='image/*';phIn.multiple=true;phIn.hidden=true;document.body.appendChild(phIn);let phArt='vorher';
+phIn.addEventListener('change',async()=>{const fs=[...phIn.files];phIn.value='';if(!cur||!cur.fotos)return;const c=cur;for(const f of fs){try{const b=await shrink(f,2000);const id=await saveFile(b);c.fotos.push({id,art:phArt})}catch{toast('Foto konnte nicht gespeichert werden')}}if(cur===c)drawPhotos()});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-ph]');if(a){phArt=a.dataset.ph;phIn.click();return}const d=e.target.closest('[data-phdel]');if(d&&cur&&cur.fotos){cur.fotos.splice(+d.dataset.phdel,1);drawPhotos()}});
+
+/* ---------- Ereignisse ---------- */
+document.addEventListener('click',e=>{
+ const n=e.target.closest('[data-new]');if(n){openForm(n.dataset.new);return}
+ const it=e.target.closest('[data-ed]');if(it){openForm(it.dataset.ed,it.dataset.id);return}
+ const tf=e.target.closest('[data-tf]');if(tf){S.tf=tf.dataset.tf;render();return}
+ const df=e.target.closest('[data-df]');if(df){S.df=df.dataset.df;render();return}
+ const da=e.target.closest('[data-act]');if(da){docAct(da.dataset.act,da.dataset.id);return}
+ const mf=e.target.closest('[data-mf]');if(mf){S.mf=mf.dataset.mf;render();snapshot()}
+});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-ed]')){e.preventDefault();e.target.click()}});
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.w;if(!k)return;const c={...(S.wash.c||{})};c[k]=e.target.checked;putMeta('wash',{...S.wash,c,von:S.wash.von||new Date().toISOString()})});
+$('washReset').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sicher?';setTimeout(()=>{b.dataset.sure='';b.textContent='Zurücksetzen'},3000);return}b.dataset.sure='';b.textContent='Zurücksetzen';putMeta('wash',{c:{}})});
+$('washDone').addEventListener('click',()=>{const ch=S.wash.c||{};const wax=WASH[6].i.some((_,i)=>ch['6-'+i]);openForm('waeschen',null,{datum:today(),wer:ls.get('z3-fahrer')||'',wax:wax?'ja':'nein',notiz:''});cur.fromWash=true});
+$('kPrev').addEventListener('click',()=>{S.year--;render();snapshot()});
+$('kNext').addEventListener('click',()=>{S.year++;render();snapshot()});
+$('autoEdit').addEventListener('click',()=>openForm('auto'));
+$('expBtn').addEventListener('click',async()=>{const d={auto:S.auto};COLS.forEach(c=>d[c]=S.data[c]);const t=JSON.stringify(d,null,1);const p=$('expOut');p.hidden=false;p.textContent=t;try{await navigator.clipboard.writeText(t);toast('In die Zwischenablage kopiert')}catch{toast('Text unten markieren und kopieren')}});
+$('impBtn').addEventListener('click',()=>{cur={col:'import'};$('frm').innerHTML=`<h3>Daten einspielen</h3><p class="tip">Kopierten Text einfügen. Vorhandene Einträge mit gleicher ID werden überschrieben, nichts wird gelöscht.</p><label>Datei wählen<input type="file" id="impFile" accept=".json,application/json,text/plain"></label><label>Text<textarea id="f-imp" name="imp" style="min-height:200px"></textarea></label><div class="row"><button class="btn" value="imp">Einspielen</button><button class="btn alt" value="cancel" formnovalidate>Abbrechen</button></div>`;$('dlg').showModal()});
+document.addEventListener('change',async e=>{if(e.target.id!=='impFile'||!e.target.files[0])return;$('f-imp').value=await e.target.files[0].text()});
+
+/* ---------- Ansicht & Reload-Schutz ---------- */
+const VIEWS=['uebersicht','maengel','wartung','waschen','kosten','fahrten','teile','dokumente','auto'];
+function view(){const h=location.hash.slice(1);return VIEWS.includes(h)?h:'uebersicht'}
+function show(){const v=view();document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));document.querySelectorAll('nav a').forEach(n=>n.classList.toggle('on',n.dataset.t===v));const on=document.querySelector('nav a.on'),nv=$('nav');if(on)nv.scrollLeft=on.offsetLeft-nv.clientWidth/2+on.offsetWidth/2}
+addEventListener('hashchange',()=>{show();snapshot()});
+function snapshot(){}
+show();render();lockScreen();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
