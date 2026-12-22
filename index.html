@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#08090c">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg">
-<link rel="apple-touch-icon" href="icon-180.png?v=4">
+<link rel="icon" href="icon.svg?v=5">
+<link rel="apple-touch-icon" href="icon-180.png?v=5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex">
@@ -33,8 +33,8 @@ header{background:radial-gradient(120% 90% at 75% 10%,#2b2f3b 0%,#121319 45%,#08
 .km{font-family:"Barlow Condensed";font-size:52px;line-height:1;margin-top:12px;color:var(--glow);text-shadow:0 0 18px #ff7a1a55}
 .km small{color:#fff}
 .km small{font-size:20px;opacity:.8}
-.car{width:100%;height:auto;display:block;max-height:200px}
-.carbox{position:relative}
+.car{width:100%;height:auto;display:block;max-height:200px;object-fit:contain;position:relative;filter:drop-shadow(0 0 1px #ffffff55) drop-shadow(0 0 14px #9aa6c033)}
+.carbox{position:relative}.carbox:not(.photo)::before{content:"";position:absolute;inset:-6% -4% -2%;background:radial-gradient(ellipse 55% 60% at 50% 52%,#5a6378aa,#2a2f3b55 45%,transparent 72%);pointer-events:none}.carbox:not(.photo)::after{content:"";position:absolute;left:8%;right:8%;bottom:-2px;height:14px;background:radial-gradient(ellipse 50% 50% at 50% 50%,#ff7a1a66,transparent 70%);pointer-events:none;z-index:-0}
 #titelImg[hidden]{display:none}
 #titelImg{width:100%;aspect-ratio:16/9;max-height:260px;object-fit:cover;object-position:50% 40%;border-radius:14px;display:block;box-shadow:0 10px 30px #0006}
 .carbox.photo .car{display:none}
@@ -116,7 +116,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .tlist{margin:8px 0 0;padding-left:20px}.tlist li{margin:4px 0}
 .prod div{border-bottom:1px solid var(--line);padding-bottom:8px}
 pre{white-space:pre-wrap;font-size:13px;max-height:200px;overflow:auto;background:var(--bg);padding:8px;border-radius:8px}
-@media(max-width:700px){.hero{grid-template-columns:1fr}.hero h1{font-size:36px}.car{max-height:110px}.two{grid-template-columns:1fr}.bar{grid-template-columns:7em minmax(0,1fr) 5.5em}}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.hero h1{font-size:36px}.car{max-height:145px}.two{grid-template-columns:1fr}.bar{grid-template-columns:7em minmax(0,1fr) 5.5em}}
 @media(prefers-reduced-motion:no-preference){nav a,.item{transition:background .15s,border-color .15s}}
 </style>
 </head>
@@ -130,23 +130,7 @@ pre{white-space:pre-wrap;font-size:13px;max-height:200px;overflow:auto;backgroun
     <div class="km"><span id="hKm">–</span> <small>km</small></div>
     <div class="sub" id="hSync">Verbinde …</div>
    </div>
-   <div class="carbox" id="carBox"><svg class="car" viewBox="0 0 632 218" role="img" aria-label="Seitenansicht BMW Z3 Coupé"><defs><linearGradient id="paint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#454a5c"/><stop offset=".3" stop-color="#23262f"/><stop offset=".62" stop-color="#0e0f14"/><stop offset="1" stop-color="#1b1e26"/></linearGradient>
-<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7d8fb3"/><stop offset=".35" stop-color="#26304a"/><stop offset="1" stop-color="#0b0f18"/></linearGradient>
-<radialGradient id="rim" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#f4f6fa"/><stop offset="1" stop-color="#8f97a5"/></radialGradient>
-<radialGradient id="floor" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff7a1a" stop-opacity=".25"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient></defs>
-<ellipse cx="316" cy="207" rx="320" ry="20" fill="url(#floor)"/><ellipse cx="316" cy="211" rx="290" ry="5" fill="#000" opacity=".7"/>
-<path d="M21.0,176.0 C12.8,170.0 11.2,158.0 12.0,149.0 C12.8,140.0 18.0,134.0 31.5,128.0 C61.5,116.0 96.0,107.0 139.5,104.0 C184.5,101.8 229.5,98.0 265.5,92.0 C294.0,68.0 316.5,36.5 346.5,25.2 C402.0,21.2 477.0,21.8 522.0,23.8 C558.0,26.0 582.0,35.0 594.0,53.0 C603.8,68.0 609.8,83.0 612.8,98.0 C615.8,113.0 616.5,128.0 615.3,141.5 C614.2,158.0 610.5,170.0 601.5,176.0 L544.8,176.8 A55.8,55.8 0 0 0 435.9,176.8 L175.9,176.8 A55.8,55.8 0 0 0 67.1,176.8 Z" fill="url(#paint)" stroke="#8a91a3" stroke-width="1.1" stroke-linejoin="round"/>
-<path d="M31.5,128.0 C61.5,116.0 96.0,107.0 139.5,104.0 C184.5,101.8 229.5,98.0 265.5,92.0 L594.0,53.0 C603.8,68.0 609.8,83.0 612.8,98.0 C507.0,100.2 312.0,106.2 184.5,108.5 C117.0,113.0 64.5,120.5 31.5,128.0 Z" fill="#ffffff" fill-opacity=".07"/>
-<path d="M280.5,86.8 C301.5,62.0 321.0,39.5 348.0,30.2 C402.0,26.3 477.0,26.6 520.5,28.2 C550.5,30.2 570.0,39.5 578.2,57.5 L582.0,72.5 C492.0,77.0 372.0,83.0 280.5,86.8 Z" fill="url(#glass)" stroke="#06070a" stroke-width="1.2"/>
-<path d="M444.0,80.0 L454.5,27.2 L462.0,27.2 L452.2,79.7 Z" fill="#08090c"/><path d="M286.5,84.5 C286.5,72.5 297.0,69.5 310.5,72.5 L306.0,83.0 Z" fill="#16181e" stroke="#8a91a3" stroke-width=".8"/>
-<path d="M507.0,22.7 C544.5,22.7 573.0,25.2 589.5,34.2 L587.2,37.2 C570.0,30.2 544.5,26.3 507.0,25.1 Z" fill="#08090c" stroke="#8a91a3" stroke-width=".8"/>
-<path d="M180.0,107.8 C282.0,106.2 372.0,104.8 462.0,102.5 C529.5,100.2 574.5,96.5 612.0,98.0" fill="none" stroke="#ff7a1a" stroke-width="1.8" stroke-linecap="round" opacity=".9"/>
-<path d="M281.2,89.0 C286.5,114.5 289.5,144.5 288.8,173.8 M178.5,173.8 L435.0,173.8" fill="none" stroke="#000" stroke-width="1.1" opacity=".7"/>
-<g stroke="#9aa2b3" stroke-width="2" stroke-linecap="round" opacity=".8"><path d="M187.5,128.0 L222.0,124.2 M187.5,133.4 L222.0,129.7 M187.5,138.8 L222.0,135.1"/></g>
-<path d="M15.8,141.5 C28.5,132.5 49.5,123.5 72.0,117.5 L70.5,122.0 C49.5,127.2 28.5,137.0 17.2,147.5 Z" fill="#e8eef8" stroke="#06070a" stroke-width=".6"/>
-<path d="M599.2,98.0 C606.0,99.5 612.0,101.8 614.7,107.0 L615.3,116.0 C610.5,111.5 604.5,108.5 597.8,107.0 Z" fill="#d0262d"/>
-<path d="M582.0,175.2 l12,0" stroke="#c9ced8" stroke-width="4" stroke-linecap="round"/>
-<g><circle cx="121.5" cy="164.4" r="47.5" fill="#0b0c10" stroke="#3a3e4a" stroke-width="1"/><circle cx="121.5" cy="164.4" r="36.7" fill="url(#rim)"/><g stroke="#7f8796" stroke-width="1.5"><line x1="121.5" y1="164.4" x2="156.7" y2="164.4"/><line x1="121.5" y1="164.4" x2="155.0" y2="175.3"/><line x1="121.5" y1="164.4" x2="150.0" y2="185.1"/><line x1="121.5" y1="164.4" x2="142.2" y2="192.9"/><line x1="121.5" y1="164.4" x2="132.4" y2="197.9"/><line x1="121.5" y1="164.4" x2="121.5" y2="199.6"/><line x1="121.5" y1="164.4" x2="110.6" y2="197.9"/><line x1="121.5" y1="164.4" x2="100.8" y2="192.9"/><line x1="121.5" y1="164.4" x2="93.0" y2="185.1"/><line x1="121.5" y1="164.4" x2="88.0" y2="175.3"/><line x1="121.5" y1="164.4" x2="86.3" y2="164.4"/><line x1="121.5" y1="164.4" x2="88.0" y2="153.6"/><line x1="121.5" y1="164.4" x2="93.0" y2="143.8"/><line x1="121.5" y1="164.4" x2="100.8" y2="136.0"/><line x1="121.5" y1="164.4" x2="110.6" y2="131.0"/><line x1="121.5" y1="164.4" x2="121.5" y2="129.3"/><line x1="121.5" y1="164.4" x2="132.4" y2="131.0"/><line x1="121.5" y1="164.4" x2="142.2" y2="136.0"/><line x1="121.5" y1="164.4" x2="150.0" y2="143.8"/><line x1="121.5" y1="164.4" x2="155.0" y2="153.6"/></g><circle cx="121.5" cy="164.4" r="35.2" fill="none" stroke="#f1f3f7" stroke-width="1.8"/><circle cx="121.5" cy="164.4" r="5" fill="#ff7a1a"/></g><g><circle cx="490.3" cy="164.4" r="47.5" fill="#0b0c10" stroke="#3a3e4a" stroke-width="1"/><circle cx="490.3" cy="164.4" r="36.7" fill="url(#rim)"/><g stroke="#7f8796" stroke-width="1.5"><line x1="490.3" y1="164.4" x2="525.5" y2="164.4"/><line x1="490.3" y1="164.4" x2="523.8" y2="175.3"/><line x1="490.3" y1="164.4" x2="518.8" y2="185.1"/><line x1="490.3" y1="164.4" x2="511.0" y2="192.9"/><line x1="490.3" y1="164.4" x2="501.2" y2="197.9"/><line x1="490.3" y1="164.4" x2="490.3" y2="199.6"/><line x1="490.3" y1="164.4" x2="479.5" y2="197.9"/><line x1="490.3" y1="164.4" x2="469.7" y2="192.9"/><line x1="490.3" y1="164.4" x2="461.9" y2="185.1"/><line x1="490.3" y1="164.4" x2="456.9" y2="175.3"/><line x1="490.3" y1="164.4" x2="455.2" y2="164.4"/><line x1="490.3" y1="164.4" x2="456.9" y2="153.6"/><line x1="490.3" y1="164.4" x2="461.9" y2="143.8"/><line x1="490.3" y1="164.4" x2="469.7" y2="136.0"/><line x1="490.3" y1="164.4" x2="479.5" y2="131.0"/><line x1="490.3" y1="164.4" x2="490.3" y2="129.3"/><line x1="490.3" y1="164.4" x2="501.2" y2="131.0"/><line x1="490.3" y1="164.4" x2="511.0" y2="136.0"/><line x1="490.3" y1="164.4" x2="518.8" y2="143.8"/><line x1="490.3" y1="164.4" x2="523.8" y2="153.6"/></g><circle cx="490.3" cy="164.4" r="35.2" fill="none" stroke="#f1f3f7" stroke-width="1.8"/><circle cx="490.3" cy="164.4" r="5" fill="#ff7a1a"/></g></svg><img id="titelImg" alt="Unser Z3 Coupé" hidden></div>
+   <div class="carbox" id="carBox"><img class="car" src="car-1280.webp" srcset="car-640.webp 640w, car-1280.webp 1280w" sizes="(max-width:700px) 90vw, 520px" width="1361" height="540" alt="Seitenansicht Z3 Coupé"><img id="titelImg" alt="Unser Z3 Coupé" hidden></div>
   </div>
   <nav id="nav">
    <a href="#uebersicht" data-t="uebersicht">Übersicht</a>
