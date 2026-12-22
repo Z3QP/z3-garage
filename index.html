@@ -2,9 +2,10 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Z3 Coupé Garage</title>
-<meta name="theme-color" content="#0f4fae">
+<meta name="theme-color" content="#08090c">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -14,8 +15,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f6fa,#0d1220);--card:light-dark(#fff,#161d30);--ink:light-dark(#111827,#e8ecf5);--mute:light-dark(#5b6478,#9aa4bb);--line:light-dark(#dde2ec,#28304a);--blue:#0f4fae;--band:light-dark(#0f4fae,#0b2c66);--red:#d7262b;--ok:light-dark(#1d7a46,#53c98a);--warn:light-dark(#a45b00,#f0a640)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#0c0d11;--card:#16181e;--ink:#eceef2;--mute:#9399a6;--line:#2a2d36;--blue:#1c69d4;--band:#08090c;--red:#e0262d;--ok:#4cc38a;--warn:#ffa31a;--glow:#ff7a1a}
+
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
@@ -24,12 +25,13 @@ a{color:inherit}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
-header{background:var(--band);color:#fff;padding:18px 16px 0}
+header{background:radial-gradient(120% 90% at 75% 10%,#2b2f3b 0%,#121319 45%,#08090c 100%);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 0;border-bottom:1px solid #22252d}
 .wrap{max-width:1100px;margin:0 auto}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:end}
 .hero h1{font-size:44px}
 .hero .sub{opacity:.85;font-size:15px}
-.km{font-family:"Barlow Condensed";font-size:52px;line-height:1;margin-top:12px}
+.km{font-family:"Barlow Condensed";font-size:52px;line-height:1;margin-top:12px;color:var(--glow);text-shadow:0 0 18px #ff7a1a55}
+.km small{color:#fff}
 .km small{font-size:20px;opacity:.8}
 .car{width:100%;height:auto;display:block;max-height:200px}
 .carbox{position:relative}
@@ -38,12 +40,13 @@ header{background:var(--band);color:#fff;padding:18px 16px 0}
 .carbox.photo .car{display:none}
 nav{display:flex;gap:4px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
 nav a{flex:none;text-decoration:none;padding:12px 14px;font-weight:600;border-radius:10px 10px 0 0;color:#fff;opacity:.8}
-nav a.on{background:var(--bg);color:var(--ink);opacity:1}
+nav a.on{background:var(--bg);color:var(--ink);opacity:1;box-shadow:inset 0 2px 0 var(--glow)}
 main{padding:20px 16px 60px}
 section[data-v]{display:none}section.on{display:block}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
 .g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+h2,h3{letter-spacing:.2px}
+.card{box-shadow:0 1px 0 #ffffff08 inset;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .sp{flex:1}
 .btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
@@ -63,6 +66,7 @@ section[data-v]{display:none}section.on{display:block}
 .item .n{grid-column:1/-1;color:var(--mute);font-size:15px;white-space:pre-wrap}
 .due{display:grid;gap:8px}
 .due div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.due div>span:first-child{flex:none}.due div>span:last-child{text-align:right}
 .bad{color:var(--red);font-weight:600}.soon{color:var(--warn);font-weight:600}.good{color:var(--ok);font-weight:600}
 .bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 6em;gap:8px;align-items:center;font-size:15px;margin:6px 0}
 .bar i{display:block;height:14px;background:var(--blue);border-radius:4px}
@@ -79,9 +83,15 @@ section[data-v]{display:none}section.on{display:block}
 .tip{font-size:15px;color:var(--mute);margin:6px 0 0}
 .banner{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:10px;padding:10px 14px;margin-bottom:16px;display:none}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;display:none;z-index:9}
-dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);background:var(--card);color:var(--ink)}
-dialog::backdrop{background:#0008}
-dialog form{padding:18px;display:grid;gap:12px}
+dialog{border:1px solid var(--line);border-radius:16px;padding:0;width:min(560px,94vw);max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));background:var(--card);color:var(--ink);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#000b}
+dialog form{padding:0 18px 0;display:grid;gap:12px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;flex:1;min-height:0}
+.dhead{position:sticky;top:0;z-index:3;background:var(--card);display:flex;align-items:center;gap:10px;padding:14px 0 10px;border-bottom:1px solid var(--line);margin:0}
+.dhead h3{flex:1}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:24px;line-height:1;flex:none}
+.dfoot{position:sticky;bottom:0;z-index:3;background:var(--card);padding:12px 0 calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+html.modal,html.modal body{overflow:hidden}
 label{display:grid;gap:4px;font-weight:600;font-size:15px}
 input,select,textarea{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);min-height:44px;width:100%}
 textarea{min-height:90px}
@@ -125,13 +135,13 @@ pre{white-space:pre-wrap;font-size:13px;max-height:200px;overflow:auto;backgroun
 <linearGradient id="paint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4f63"/><stop offset=".28" stop-color="#20232e"/><stop offset=".62" stop-color="#0c0d12"/><stop offset="1" stop-color="#1b1e27"/></linearGradient>
 <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5c6f93"/><stop offset=".45" stop-color="#1a2233"/><stop offset="1" stop-color="#0d121c"/></linearGradient>
 <radialGradient id="rim" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#f4f6fa"/><stop offset="1" stop-color="#9aa1ad"/></radialGradient>
-</defs>
-<ellipse cx="316" cy="211" rx="300" ry="7" fill="#000" opacity=".28"/>
-<path d="M14.0,147.5 L15.5,131.0 L23.0,122.0 L44.0,113.0 L104.0,104.8 L179.0,93.5 L254.0,81.5 L311.0,71.0 L336.5,56.1 L363.5,42.1 L386.0,34.4 L411.5,31.6 L509.0,31.1 L557.0,32.1 L578.0,34.8 L596.0,44.3 L607.2,58.3 L613.2,77.0 L617.0,98.0 L617.8,122.0 L615.5,144.5 L611.0,167.0 L554.9,174.5 L443.9,164.8 L444.9,154.2 L448.0,144.1 L453.0,134.7 L459.7,126.6 L467.9,119.9 L477.2,114.9 L487.4,111.8 L497.9,110.8 L508.4,111.8 L518.6,114.9 L527.9,119.9 L536.1,126.6 L542.8,134.7 L547.8,144.1 L550.9,154.2 L551.9,164.8 L440.9,174.5 L188.0,174.5 L77.0,164.8 L78.0,154.2 L81.1,144.1 L86.1,134.7 L92.8,126.6 L101.0,119.9 L110.3,114.9 L120.5,111.8 L131.0,110.8 L141.5,111.8 L151.7,114.9 L161.0,119.9 L169.2,126.6 L175.9,134.7 L180.9,144.1 L184.0,154.2 L185.0,164.8 L72.5,174.5 L20.0,170.0 Z" fill="url(#paint)" stroke="#05060a" stroke-width="1.2" stroke-linejoin="round"/>
+<radialGradient id="floor" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff7a1a" stop-opacity=".22"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="316" cy="206" rx="330" ry="26" fill="url(#floor)"/><ellipse cx="316" cy="211" rx="300" ry="6" fill="#000" opacity=".6"/>
+<path d="M14.0,147.5 L15.5,131.0 L23.0,122.0 L44.0,113.0 L104.0,104.8 L179.0,93.5 L254.0,81.5 L311.0,71.0 L336.5,56.1 L363.5,42.1 L386.0,34.4 L411.5,31.6 L509.0,31.1 L557.0,32.1 L578.0,34.8 L596.0,44.3 L607.2,58.3 L613.2,77.0 L617.0,98.0 L617.8,122.0 L615.5,144.5 L611.0,167.0 L554.9,174.5 L443.9,164.8 L444.9,154.2 L448.0,144.1 L453.0,134.7 L459.7,126.6 L467.9,119.9 L477.2,114.9 L487.4,111.8 L497.9,110.8 L508.4,111.8 L518.6,114.9 L527.9,119.9 L536.1,126.6 L542.8,134.7 L547.8,144.1 L550.9,154.2 L551.9,164.8 L440.9,174.5 L188.0,174.5 L77.0,164.8 L78.0,154.2 L81.1,144.1 L86.1,134.7 L92.8,126.6 L101.0,119.9 L110.3,114.9 L120.5,111.8 L131.0,110.8 L141.5,111.8 L151.7,114.9 L161.0,119.9 L169.2,126.6 L175.9,134.7 L180.9,144.1 L184.0,154.2 L185.0,164.8 L72.5,174.5 L20.0,170.0 Z" fill="url(#paint)" stroke="#6b7385" stroke-width="1.1" stroke-linejoin="round"/>
 <path d="M326.0,62.6 L344.0,54.0 L368.0,41.6 L387.5,36.2 L413.0,34.4 L506.0,34.4 L548.0,35.7 L569.0,39.5 L584.0,49.7 L590.0,60.4 L473.0,64.2 Z" fill="url(#glass)" stroke="#05060a" stroke-width="1"/>
 <path d="M456.5,63.3 L467.0,34.4" stroke="#0a0b10" stroke-width="7"/>
 <path d="M548.0,30.3 L575.0,30.1 L599.0,33.5 L599.8,36.2 L578.0,34.4 L554.0,32.4 Z" fill="#0a0b10" stroke="#3a3f4f" stroke-width=".8"/>
-<path d="M59,106.0 L179,90.0 L311,73.0 L464,66.0 L569,61.1 L606,64.0" fill="none" stroke="#a9b3c8" stroke-width="1.4" opacity=".55"/>
+<path d="M59,106.0 L179,90.0 L311,73.0 L464,66.0 L569,61.1 L606,64.0" fill="none" stroke="#c9d2e3" stroke-width="1.6" opacity=".75"/>
 <path d="M30,150.0 L180,148.0 M188,160.0 L440,160.0" stroke="#000" stroke-width="2" opacity=".35"/>
 <path d="M312.5,72.0 L314,166.0 M458,66.0 L455,150.0" stroke="#000" stroke-width="1.2" opacity=".6"/>
 <path d="M336,88.0 L352,88.0" stroke="#8c94a6" stroke-width="2.4" stroke-linecap="round"/>
@@ -376,7 +386,7 @@ async function unlock(pass,cfg,first){
 async function lockScreen(){
  const meta=await iget('kv','meta').catch(()=>null);const saved=await iget('kv','cfg').catch(()=>null);const inv=invite();
  const cfg=saved||inv;const first=!meta;
- $('lockF').innerHTML=`<h3>${first?(inv?'Gemeinsame Garage beitreten':'Willkommen'):'Entsperren'}</h3>
+ $('lockF').innerHTML=`<div class="dhead"><h3>${first?(inv?'Gemeinsame Garage beitreten':'Willkommen'):'Entsperren'}</h3></div>
  ${first&&!inv?`<label>Einladungslink einfügen<input id="cInv" placeholder="https://…#einladung=…" autocomplete="off" inputmode="url"></label><p class="tip">Den Link bekommst du in der App auf dem anderen Gerät unter „Auto → Einladungslink kopieren“. Er füllt die Felder darunter aus. Alternativ die Supabase-Angaben aus der Anleitung eintragen. Ohne sie bleiben die Daten nur auf diesem Gerät.</p>
  <label>Supabase-URL<input id="cUrl" placeholder="https://xxxx.supabase.co" value="${esc(cfg?cfg.url:'')}" autocomplete="off"></label>
  <label>Anon-Key (public)<input id="cAnon" value="${esc(cfg?cfg.anon:'')}" autocomplete="off"></label>
@@ -384,7 +394,7 @@ async function lockScreen(){
  ${inv&&first?'<p class="tip">Einladung erkannt. Gib das gemeinsame Passwort ein, das du bekommen hast.</p>':''}
  <label>${first&&!inv?'Gemeinsames Passwort festlegen':'Gemeinsames Passwort'}<input type="password" id="pw1" autocomplete="${first&&!inv?'new-password':'current-password'}" required minlength="10"></label>
  ${first&&!inv?'<label>Wiederholen<input type="password" id="pw2" autocomplete="new-password"></label><p class="tip">Mit diesem Passwort wird alles verschlüsselt, bevor es das Handy verlässt. Es lässt sich nicht wiederherstellen – sicher aufschreiben.</p>':''}
- <div class="row"><button class="btn" value="ok">${first?'Los geht’s':'Entsperren'}</button></div>`;
+ <div class="row dfoot"><button class="btn" value="ok">${first?'Los geht’s':'Entsperren'}</button></div>`;
  $('lock').showModal();
  if($('cInv'))$('cInv').addEventListener('input',e=>{const j=parseInvite(e.target.value);if(!j)return;$('cUrl').value=j.url.replace(/\/$/,'');$('cAnon').value=j.anon;$('cMail').value=j.email;e.target.value='';$('lockF').dataset.join='1';if($('pw2'))$('pw2').closest('label').hidden=true;toast('Einladung übernommen – jetzt das gemeinsame Passwort eingeben');$('pw1').focus()});
  $('lockF').onsubmit=async e=>{e.preventDefault();const p=$('pw1').value;
@@ -566,7 +576,7 @@ function openForm(col,id,draft){
   return `<label>${esc(l)}<input type="${t}" ${t==='number'?'step="any" inputmode="decimal"':''} ${list?`list="${list}"`:''} value="${esc(val)}" ${at}></label>`}).join('');
  const extra=(col==='dokumente'&&id?docExtra(x):col==='maengel'&&id?helpExtra(x):col==='termine'?terminExtra(x):'');
  const photoBlock=cur.fotos?`<div><div style="font-weight:600;font-size:15px;margin-bottom:6px">Fotos</div><div class="ph" id="phList"></div><div class="row" style="margin-top:8px"><button type="button" class="btn alt sm" data-ph="vorher">+ Vorher</button><button type="button" class="btn alt sm" data-ph="nachher">+ Nachher</button>${col==='maengel'?'<button type="button" class="btn alt sm" data-ph="befund">+ Befund</button>':''}</div></div>`:'';
- $('frm').innerHTML=`<h3>${cur.isNew&&col!=='auto'?'Neu: ':''}${esc(def.name)}</h3>${extra}${fields}${photoBlock}<datalist id="mangelList">${S.data.maengel.filter(m=>m.status!=='erledigt').map(m=>`<option value="${esc(m.titel)}">`).join('')}</datalist><datalist id="fahrerList">${names().map(n=>`<option value="${esc(n)}">`).join('')}</datalist><div class="row"><button class="btn" value="save" ${ro()?'disabled':''}>Speichern</button><button class="btn alt" value="cancel" formnovalidate>Abbrechen</button><span class="sp"></span>${!cur.isNew&&col!=='auto'?`<button class="btn red" value="del" formnovalidate id="delBtn" ${ro()?'disabled':''}>Löschen</button>`:''}</div>`;
+ $('frm').innerHTML=`<div class="dhead"><h3>${cur.isNew&&col!=='auto'?'Neu: ':''}${esc(def.name)}</h3><button type="button" class="x" data-close aria-label="Schließen">×</button></div>${extra}${fields}${photoBlock}<datalist id="mangelList">${S.data.maengel.filter(m=>m.status!=='erledigt').map(m=>`<option value="${esc(m.titel)}">`).join('')}</datalist><datalist id="fahrerList">${names().map(n=>`<option value="${esc(n)}">`).join('')}</datalist><div class="row dfoot"><button class="btn" value="save" ${ro()?'disabled':''}>Speichern</button><button class="btn alt" value="cancel" formnovalidate>Abbrechen</button><span class="sp"></span>${!cur.isNew&&col!=='auto'?`<button class="btn red" value="del" formnovalidate id="delBtn" ${ro()?'disabled':''}>Löschen</button>`:''}</div>`;
  $('dlg').showModal();drawPhotos();hydrate($('frm'));
 }
 const ro=()=>S.mode!=='open';
@@ -587,6 +597,8 @@ $('frm').addEventListener('submit',async e=>{
  let ok;if(K.col==='auto')ok=await putMeta('auto',{...S.auto,...o});else{const SC=K.store||K.col;const old=(S.data[SC]||[]).find(r=>r.id===K.id);const base=old&&(SC==='dokumente'||K.col!==SC)?(({id,...r})=>r)(old):{};if(K.col==='tanken'&&!old)o.zweck='Tanken';if(K.col==='dokumente'&&old&&o.titel!==old.titel)o.titelManuell=true;ok=await put(SC,K.id,{...base,...o});if(ok&&SC==='wartung'&&(o.punkte||[]).length)toast('Gespeichert – Erinnerungen aktualisiert')}
  if(ok)toast('Gespeichert');
 });
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]')){$('dlg').close();return}if(e.target===$('dlg'))$('dlg').close()});
+new MutationObserver(()=>document.documentElement.classList.toggle('modal',$('dlg').open||$('lock').open)).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
 $('dlg').addEventListener('close',()=>{if(!$('dlg').open)cur=null;snapshot()});
 $('frm').addEventListener('input',snapshot);
 
@@ -720,7 +732,7 @@ $('kPrev').addEventListener('click',()=>{S.year--;render();snapshot()});
 $('kNext').addEventListener('click',()=>{S.year++;render();snapshot()});
 $('autoEdit').addEventListener('click',()=>openForm('auto'));
 $('expBtn').addEventListener('click',async()=>{const d={auto:S.auto};COLS.forEach(c=>d[c]=S.data[c]);const t=JSON.stringify(d,null,1);const p=$('expOut');p.hidden=false;p.textContent=t;try{await navigator.clipboard.writeText(t);toast('In die Zwischenablage kopiert')}catch{toast('Text unten markieren und kopieren')}});
-$('impBtn').addEventListener('click',()=>{cur={col:'import'};$('frm').innerHTML=`<h3>Daten einspielen</h3><p class="tip">Kopierten Text einfügen. Vorhandene Einträge mit gleicher ID werden überschrieben, nichts wird gelöscht.</p><label>Datei wählen<input type="file" id="impFile" accept=".json,application/json,text/plain"></label><label>Text<textarea id="f-imp" name="imp" style="min-height:200px"></textarea></label><div class="row"><button class="btn" value="imp">Einspielen</button><button class="btn alt" value="cancel" formnovalidate>Abbrechen</button></div>`;$('dlg').showModal()});
+$('impBtn').addEventListener('click',()=>{cur={col:'import'};$('frm').innerHTML=`<div class="dhead"><h3>Daten einspielen</h3><button type="button" class="x" data-close aria-label="Schließen">×</button></div><p class="tip">Kopierten Text einfügen. Vorhandene Einträge mit gleicher ID werden überschrieben, nichts wird gelöscht.</p><label>Datei wählen<input type="file" id="impFile" accept=".json,application/json,text/plain"></label><label>Text<textarea id="f-imp" name="imp" style="min-height:200px"></textarea></label><div class="row dfoot"><button class="btn" value="imp">Einspielen</button><button class="btn alt" value="cancel" formnovalidate>Abbrechen</button></div>`;$('dlg').showModal()});
 document.addEventListener('change',async e=>{if(e.target.id!=='impFile'||!e.target.files[0])return;$('f-imp').value=await e.target.files[0].text()});
 
 /* ---------- Ansicht & Reload-Schutz ---------- */
