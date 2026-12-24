@@ -35,7 +35,7 @@ header{background:radial-gradient(120% 90% at 75% 10%,#2b2f3b 0%,#121319 45%,#08
 .km small{font-size:20px;opacity:.8}
 .car{width:100%;height:auto;display:block;max-height:200px;object-fit:contain;position:relative;filter:drop-shadow(0 0 1px #ffffff55) drop-shadow(0 0 14px #9aa6c033)}
 .carbox{position:relative}.carbox:not(.photo)::before{content:"";position:absolute;inset:-6% -4% -2%;background:radial-gradient(ellipse 55% 60% at 50% 52%,#5a6378aa,#2a2f3b55 45%,transparent 72%);pointer-events:none}.carbox:not(.photo)::after{content:"";position:absolute;left:8%;right:8%;bottom:-2px;height:14px;background:radial-gradient(ellipse 50% 50% at 50% 50%,#ff7a1a66,transparent 70%);pointer-events:none;z-index:-0}
-#titelImg[hidden]{display:none}
+#titelImg[hidden]{display:none}[hidden]{display:none!important}
 #titelImg{width:100%;aspect-ratio:16/9;max-height:260px;object-fit:cover;object-position:50% 40%;border-radius:14px;display:block;box-shadow:0 10px 30px #0006}
 .carbox.photo .car{display:none}
 nav{display:flex;gap:4px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
@@ -218,8 +218,12 @@ pre{white-space:pre-wrap;font-size:13px;max-height:200px;overflow:auto;backgroun
   <div class="row"><h2>Auto &amp; Fixdaten</h2><span class="sp"></span><button class="btn" id="autoEdit">Bearbeiten</button></div>
   <div class="grid">
    <div class="card"><div class="due" id="aData"></div></div>
-   <div class="card"><h3>Sicherung</h3><p class="tip">Alle Daten als Text kopieren, z. B. für ein Backup, oder einen Stand wieder einspielen.</p>
-    <div class="row" style="margin-top:10px"><button class="btn alt" id="expBtn">Daten kopieren</button><button class="btn alt" id="impBtn">Daten einspielen</button></div>
+   <div class="card"><h3>Sicherung &amp; Zugang</h3><p class="tip">Sicherung als Datei aufheben (z. B. in iCloud Drive), Notfall-Code sicher verwahren.</p>
+    <div class="row" style="margin-top:10px"><button class="btn alt" id="bkBtn">Sicherung als Datei (mit Fotos)</button></div>
+    <p class="tip" id="bkTip"></p>
+    <div class="row" style="margin-top:10px"><button class="btn alt" id="expBtn">Daten als Text kopieren</button><button class="btn alt" id="impBtn">Daten einspielen</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn alt" id="codeBtn">Notfall-Code anzeigen</button><button class="btn alt" id="pwBtn">Passwort ändern</button></div>
+    <p class="tip" id="codeTip"></p>
     <div class="row" style="margin-top:10px"><button class="btn alt" id="titelBtn">Titelbild wählen</button><button class="btn alt" id="titelDel">Zeichnung statt Foto</button></div>
     <div class="row" style="margin-top:10px"><button class="btn alt" id="invBtn">Einladungslink kopieren</button><button class="btn alt" id="lockBtn">Sperren</button></div>
     <p class="tip" id="invTip"></p>
@@ -297,8 +301,12 @@ const te=new TextEncoder(),td=new TextDecoder();
 const b64=buf=>{let s='';const b=new Uint8Array(buf);for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let KEY=null;
+let SBCFG=null; // Supabase-Angaben dieser Sitzung, für den Neuversuch nach Offline-Entsperren
 let SECRET=null; // nur im Arbeitsspeicher, solange entsperrt: Rohschlüssel + Supabase-Anmeldewert, damit der Passkey sie einpacken kann
 async function keyBits(pass,salt){const base=await crypto.subtle.importKey('raw',te.encode(pass),'PBKDF2',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:unb64(salt),iterations:600000,hash:'SHA-256'},base,256))}
+async function kekFrom(pass,salt){const base=await crypto.subtle.importKey('raw',te.encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:unb64(salt),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+// Ab Passwortänderung ist der Datenschlüssel mit dem Passwort eingepackt (meta.pw); vorher kam er direkt aus dem Passwort.
+async function rawKeyFor(meta,pass){if(meta.pw){const k=await kekFrom(pass,meta.pw.salt);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(meta.pw.iv)},k,unb64(meta.pw.ct)))}return keyBits(pass,meta.salt)}
 const importKey=raw=>crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['encrypt','decrypt']);
 async function deriveKey(pass,salt){const raw=await keyBits(pass,salt);SECRET={...(SECRET||{}),key:b64(raw),salt};return importKey(raw)}
 async function enc(bytes){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},KEY,bytes);return{iv:b64(iv),ct:b64(ct)}}
@@ -357,20 +365,30 @@ function parseInvite(str){try{const m=String(str||'').trim().match(/#einladung=(
 function inviteLink(cfg){const t=b64(te.encode(JSON.stringify({url:cfg.url,anon:cfg.anon,email:cfg.email}))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');return location.origin+location.pathname+'#einladung='+t}
 async function unlock(pass,cfg,first){
  let meta=await iget('kv','meta');
- if(cfg){
-  try{await sbConnect(cfg,pass,first);const remote=await sharedMeta();
+ if(cfg){SBCFG=cfg;
+  try{const pre=await authPw(pass,cfg.email);SECRET={...(SECRET||{}),auth:pre};await sbConnect(cfg,pass,first,pre);const remote=await sharedMeta();
    if(remote&&remote.salt){meta=remote;await iset('kv','meta',meta)}
    else if(first){const salt=meta?meta.salt:b64(crypto.getRandomValues(new Uint8Array(16)));KEY=await deriveKey(pass,salt);meta={salt,check:await encJ('z3-ok')};await iset('kv','meta',meta);await putSharedMeta(meta)}
    await iset('kv','cfg',cfg);Sync=SyncSB;
   }catch(e){console.error(e);if(!meta){toast(e&&/invalid login/i.test(e.message||'')?'Passwort oder Zugang falsch.':'Verbindung zu Supabase fehlgeschlagen.');return false}SB=null;toast('Offline – du arbeitest mit dem Stand auf diesem Gerät.');Sync=SyncSB}
  }
  if(!meta){const salt=b64(crypto.getRandomValues(new Uint8Array(16)));KEY=await deriveKey(pass,salt);meta={salt,check:await encJ('z3-ok')};await iset('kv','meta',meta)}
- else{KEY=await deriveKey(pass,meta.salt);try{if(await decJ(meta.check)!=='z3-ok')throw 0}catch{KEY=null;toast('Falsches Passwort');return false}}
+ else{try{const raw=await rawKeyFor(meta,pass);KEY=await importKey(raw);SECRET={...(SECRET||{}),key:b64(raw),salt:meta.salt};if(await decJ(meta.check)!=='z3-ok')throw 0}catch{KEY=null;toast(meta.pw?'Falsches Passwort (wurde es kürzlich geändert? Dann das neue nehmen)':'Falsches Passwort');return false}}
  return finishUnlock()}
 async function finishUnlock(){
  for(const[k,v]of await iall('rec')){try{const b=await decJ(v);R.set(k,{k,u:v.u,d:b.d?1:0,data:b.data||{}})}catch{}}
  derive();S.mode='open';$('lock').close();if(invite())history.replaceState(null,'',location.pathname+'#uebersicht');
- $('hSync').textContent=SB?'Gemeinsam, Ende-zu-Ende verschlüsselt':'Verschlüsselt auf diesem Gerät';render();Sync.now();pkRefresh();setTimeout(maybeAskYear,4000);return true}
+ $('hSync').textContent=SB?'Gemeinsam, Ende-zu-Ende verschlüsselt':'Verschlüsselt auf diesem Gerät';render();Sync.now();pkRefresh();codeTipRefresh();setTimeout(maybeAskYear,4000);return true}
+async function recoverWithCode(code,np,cfg){
+ const{key,auth}=await parseCode(code);KEY=await importKey(key);let meta=await iget('kv','meta');
+ if(cfg){if(!auth)throw new Error('Dieser Code ist ohne Abgleich erstellt worden.');SBCFG=cfg;
+  try{await sbConnect(cfg,null,false,auth)}catch(e){SB=null;throw new Error(/invalid login/i.test(e&&e.message||'')?'Der Code passt nicht mehr zur Anmeldung, das Passwort wurde danach geändert. Nehmt den neueren Code.':'Keine Verbindung zum Abgleich – bitte mit Internet versuchen.')}
+  const remote=await sharedMeta();if(remote)meta=remote;await iset('kv','cfg',cfg);Sync=SyncSB}
+ if(!meta)throw new Error('Auf diesem Gerät gibt es noch keine Daten. Einladungslink einfügen oder Sicherung einspielen.');
+ try{if(await decJ(meta.check)!=='z3-ok')throw 0}catch{KEY=null;throw new Error('Der Code gehört nicht zu diesen Daten.')}
+ SECRET={key:b64(key),salt:meta.salt,auth};await iset('kv','meta',meta);
+ await changePassword(np);toast('Neues Passwort gilt. Bitte unter „Auto“ den neuen Notfall-Code sichern.');
+ return finishUnlock()}
 async function lockScreen(){
  const meta=await iget('kv','meta').catch(()=>null);const saved=await iget('kv','cfg').catch(()=>null);const inv=invite();
  const cfg=saved||inv;const first=!meta;const pk=!first&&await iget('kv','passkey').catch(()=>null);
@@ -383,7 +401,8 @@ async function lockScreen(){
  ${!first&&pk?'<button type="button" class="btn" id="pkGo" style="width:100%;margin:4px 0 12px">Mit Face ID / Touch ID entsperren</button><p class="tip" style="margin-top:-6px">Oder mit dem Passwort:</p>':''}
  <label>${first&&!inv?'Gemeinsames Passwort festlegen':'Gemeinsames Passwort'}<input type="password" id="pw1" autocomplete="${first&&!inv?'new-password':'current-password'}" required minlength="10"></label>
  ${first&&!inv?'<label>Wiederholen<input type="password" id="pw2" autocomplete="new-password"></label><p class="tip">Mit diesem Passwort wird alles verschlüsselt, bevor es das Handy verlässt. Es lässt sich nicht wiederherstellen – sicher aufschreiben.</p>':''}
- <div class="row dfoot"><button class="btn" value="ok">${first?'Los geht’s':'Entsperren'}</button></div>`;
+ <div class="row dfoot"><button class="btn" value="ok">${first?'Los geht’s':'Entsperren'}</button><span class="sp"></span><button type="button" class="btn alt sm" id="codeGo">${first?'Mit Notfall-Code':'Passwort vergessen?'}</button></div>
+ ${first&&!inv?'<p class="tip" style="margin-top:8px">Kein Abgleich mehr da, aber eine Sicherungsdatei? <a href="#" id="bkGo">Sicherung einspielen</a></p>':''}`;
  $('lock').showModal();
  if($('cInv'))$('cInv').addEventListener('input',e=>{const j=parseInvite(e.target.value);if(!j)return;$('cUrl').value=j.url.replace(/\/$/,'');$('cAnon').value=j.anon;$('cMail').value=j.email;e.target.value='';$('lockF').dataset.join='1';if($('pw2'))$('pw2').closest('label').hidden=true;toast('Einladung übernommen – jetzt das gemeinsame Passwort eingeben');$('pw1').focus()});
  $('lockF').onsubmit=async e=>{e.preventDefault();const p=$('pw1').value;
@@ -394,10 +413,77 @@ async function lockScreen(){
   const ok=await unlock(p,c,first&&!inv&&!$('lockF').dataset.join?true:false).catch(err=>{console.error(err);toast('Fehler beim Entsperren');return false});
   if(!ok){btn.disabled=false;btn.textContent=first?'Los geht’s':'Entsperren'}}
  $('lock').addEventListener('cancel',e=>e.preventDefault());
+ const getCfg=()=>{let c=cfg;if($('cUrl')){const u=$('cUrl').value.trim().replace(/\/$/,''),a=$('cAnon').value.trim(),m=$('cMail').value.trim();if(u||a||m){if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(u)||!a||!m){toast('Supabase-Angaben unvollständig');return false}c={url:u,anon:a,email:m}}else c=null}return c};
+ $('codeGo').addEventListener('click',()=>{const pwL=$('pw1').closest('label');pwL.hidden=true;$('pw1').required=false;if($('pw2'))$('pw2').closest('label').hidden=true;if($('pkGo'))$('pkGo').hidden=true;$('codeGo').hidden=true;
+  pwL.insertAdjacentHTML('afterend',`<label>Notfall-Code<textarea id="rcCode" autocomplete="off" autocapitalize="characters" spellcheck="false" style="min-height:90px" placeholder="Z3-XXXX-XXXX-…"></textarea></label><label>Neues Passwort<input type="password" id="rcPw1" autocomplete="new-password" minlength="10" required></label><label>Wiederholen<input type="password" id="rcPw2" autocomplete="new-password" required></label><p class="tip">Danach gilt nur noch das neue Passwort, auch auf dem anderen Gerät. Face ID muss dort neu eingeschaltet werden.</p>`);
+  const b=$('lockF').querySelector('button[value=ok]');b.textContent='Neues Passwort setzen';$('rcCode').focus();
+  $('lockF').onsubmit=async e=>{e.preventDefault();const np=$('rcPw1').value;if(np.length<10){toast('Mindestens 10 Zeichen');return}if(np!==$('rcPw2').value){toast('Passwörter stimmen nicht überein');return}
+   const c=getCfg();if(c===false)return;b.disabled=true;b.textContent='Einen Moment …';
+   const ok=await recoverWithCode($('rcCode').value,np,c).catch(err=>{console.error(err);toast(err&&err.message?err.message:'Hat nicht geklappt');return false});
+   if(!ok){b.disabled=false;b.textContent='Neues Passwort setzen'}}});
+ if($('bkGo'))$('bkGo').addEventListener('click',e=>{e.preventDefault();const i=document.createElement('input');i.type='file';i.accept='.json,application/json';
+  i.onchange=async()=>{const f=i.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o.fmt!=='z3garage-backup'||!o.meta||!o.meta.check)throw 0;
+   const c=getCfg();if(c===false)return;await iset('kv','meta',o.meta);if(c)await iset('kv','cfg',c);
+   for(const x of o.rec||[])await iset('rec',x.k,{u:x.u,d:x.d,iv:x.iv,ct:x.ct,dirty:1});for(const x of o.files||[])await iset('files',x.id,{type:x.type,iv:x.iv,ct:x.ct,dirty:1});
+   toast(`Sicherung vom ${fd(String(o.erstellt).slice(0,10))} eingespielt – jetzt mit dem Passwort von damals oder dem Notfall-Code entsperren.`);lockScreen()}catch{toast('Das ist keine Sicherungsdatei der Z3 Garage.')}};i.click()});
  if($('pkGo'))$('pkGo').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Einen Moment …';
   const ok=await pkUnlock(pk,meta,saved).catch(err=>{console.error(err);toast(err&&err.name==='NotAllowedError'?'Abgebrochen – oder mit dem Passwort entsperren.':'Face ID / Touch ID hat nicht geklappt. Bitte mit dem Passwort entsperren.');return false});
   if(!ok){b.disabled=false;b.textContent='Mit Face ID / Touch ID entsperren'}});
 }
+
+/* ---------- Notfall-Code, Passwort ändern, Sicherung, Neuversuch ---------- */
+const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+function b32enc(b){let bits=0,v=0,o='';for(const x of b){v=(v<<8)|x;bits+=8;while(bits>=5){o+=B32[(v>>>(bits-5))&31];bits-=5}}if(bits)o+=B32[(v<<(5-bits))&31];return o}
+function b32dec(s){s=s.toUpperCase().trim().replace(/^Z3[\s-]*/,'').replace(/[\s-]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1');let bits=0,v=0;const o=[];for(const c of s){const i=B32.indexOf(c);if(i<0)throw new Error('Zeichen');v=((v<<5)|i)&0xffff;bits+=5;if(bits>=8){o.push((v>>>(bits-8))&255);bits-=8}}return new Uint8Array(o)}
+const hexB=h=>Uint8Array.from(h.match(/../g).map(x=>parseInt(x,16))),bHex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+// Code = Datenschlüssel + Anmeldewert für den Abgleich + Prüfsumme. Er ersetzt das Passwort, also wie das Passwort aufbewahren.
+async function makeCode(){if(!SECRET||!SECRET.key)throw new Error('gesperrt');const key=unb64(SECRET.key),au=SECRET.auth?hexB(SECRET.auth):new Uint8Array(32);
+ const body=new Uint8Array([SECRET.auth?1:2,...key,...au]);const sum=new Uint8Array(await crypto.subtle.digest('SHA-256',body)).slice(0,2);
+ return 'Z3-'+b32enc(new Uint8Array([...body,...sum])).match(/.{1,4}/g).join('-')}
+async function parseCode(s){const b=b32dec(s);if(b.length<67)throw new Error('Code zu kurz – bitte vollständig einfügen.');const body=b.slice(0,65),sum=new Uint8Array(await crypto.subtle.digest('SHA-256',body)).slice(0,2);
+ if(sum[0]!==b[65]||sum[1]!==b[66]||(body[0]!==1&&body[0]!==2))throw new Error('Code stimmt nicht – Tippfehler?');return{key:body.slice(1,33),auth:body[0]===1?bHex(body.slice(33,65)):null}}
+async function changePassword(np){
+ const raw=unb64(SECRET.key),meta=await iget('kv','meta');const salt=b64(rnd(16)),k=await kekFrom(np,salt),iv=rnd(12);
+ const nm={...meta,v:2,pw:{salt,iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,raw))},geaendert:new Date().toISOString()};
+ const cfg=await iget('kv','cfg');
+ if(cfg){if(!SB)throw new Error('Für das Ändern braucht ihr Internet.');const na=await authPw(np,cfg.email);const old=await sharedMeta();
+  await putSharedMeta(nm);const{error}=await SB.auth.updateUser({password:na});if(error){await putSharedMeta(old||meta).catch(()=>{});throw error}SECRET.auth=na}
+ await iset('kv','meta',nm);
+ if(await iget('kv','passkey').catch(()=>null)){await idel('kv','passkey');pkRefresh()} // enthielt den alten Anmeldewert
+ return true}
+function codeDialog(code,intro){cur={col:'code'};$('frm').innerHTML=`<div class="dhead"><h3>Notfall-Code</h3><button type="button" class="x" data-close aria-label="Schließen">×</button></div>
+ <p class="tip">${esc(intro||'')}Mit diesem Code kommt ihr an eure Daten, auch wenn das Passwort vergessen ist, und könnt ein neues festlegen. Er gilt für euch beide. Bewahrt ihn so sicher auf wie das Passwort, z. B. ausgedruckt zu den Fahrzeugpapieren oder in den Notizen der Passwörter-App. Wer ihn hat, kann alles lesen.</p>
+ <pre id="codeTxt" style="white-space:pre-wrap;word-break:break-all;font-size:17px;letter-spacing:.5px;user-select:all">${esc(code)}</pre>
+ <div class="row dfoot"><button type="button" class="btn" id="codeCopy">Kopieren</button><button type="button" class="btn alt" id="codeSave">Als Datei sichern</button><button class="btn alt" value="cancel" formnovalidate>Fertig</button></div>`;$('dlg').showModal();
+ $('codeCopy').onclick=async()=>{try{await navigator.clipboard.writeText(code);toast('Kopiert');await iset('kv','codeOk',code.slice(0,12));codeTipRefresh()}catch{toast('Bitte markieren und kopieren')}};
+ $('codeSave').onclick=async()=>{await shareFile(new Blob([`Z3 Garage – Notfall-Code\n${location.origin+location.pathname}\n\n${code}\n\nErstellt ${new Date().toLocaleDateString('de-DE')}. Gilt bis zur nächsten Passwortänderung für die Anmeldung, für die Daten dauerhaft.\n`],{type:'text/plain'}),'z3-garage-notfall-code.txt');await iset('kv','codeOk',code.slice(0,12));codeTipRefresh()}}
+async function shareFile(blob,name){const f=new File([blob],name,{type:blob.type});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+function fileIds(){const s=new Set();S.data.dokumente.forEach(d=>d.assetId&&s.add(d.assetId));['wartung','maengel'].forEach(c=>S.data[c].forEach(r=>(r.fotos||[]).forEach(f=>f&&f.id&&s.add(f.id))));if(S.auto.titelbild)s.add(S.auto.titelbild);return[...s]}
+async function backupFile(){
+ const ids=fileIds(),have=new Set((await iall('files')).map(([k])=>k)),missing=[];
+ for(const id of ids)if(!have.has(id)){const f=Sync.getFile?await Sync.getFile(id).catch(()=>null):null;if(f)await iset('files',id,{...f,dirty:0});else missing.push(id)}
+ const rec=(await iall('rec')).map(([k,v])=>({k,u:v.u,d:v.d,iv:v.iv,ct:v.ct})),files=(await iall('files')).map(([id,f])=>({id,type:f.type,iv:f.iv,ct:f.ct}));
+ const meta=await iget('kv','meta');const o={fmt:'z3garage-backup',v:1,erstellt:new Date().toISOString(),meta,rec,files,fehlt:missing};
+ await shareFile(new Blob([JSON.stringify(o)],{type:'application/json'}),'z3-garage-sicherung-'+today()+'.json');
+ await iset('kv','lastBackup',today());return{n:rec.length,f:files.length,missing:missing.length}}
+async function restoreBackup(o){ // nur Daten mit demselben Schlüssel; neuere Einträge gewinnen, nichts wird gelöscht
+ if(!KEY)throw new Error('gesperrt');try{if(await decJ(o.meta.check)!=='z3-ok')throw 0}catch{throw new Error('Diese Sicherung gehört zu einem anderen Passwort bzw. Schlüssel.')}
+ let n=0,f=0;for(const x of o.rec||[]){const mine=R.get(x.k);if(mine&&mine.u>=x.u)continue;let b;try{b=await decJ(x)}catch{continue}
+  R.set(x.k,{k:x.k,u:x.u,d:b.d?1:0,data:b.data||{}});await iset('rec',x.k,{u:x.u,d:b.d?1:0,iv:x.iv,ct:x.ct,dirty:1});n++}
+ for(const x of o.files||[]){if(await iget('files',x.id))continue;await iset('files',x.id,{type:x.type,iv:x.iv,ct:x.ct,dirty:1});f++}
+ derive();render();Sync.kick();return{n,f}}
+async function sbRetry(){ // nach Entsperren ohne Netz: Abgleich nachholen, sobald es geht
+ if(SB||!SBCFG||!KEY||!SECRET||!SECRET.auth||navigator.onLine===false||sbRetry.busy)return;sbRetry.busy=true;
+ try{await sbConnect(SBCFG,null,false,SECRET.auth);const remote=await sharedMeta(),local=await iget('kv','meta');
+  if(remote&&local&&remote.salt!==local.salt){SB=null;banner('Die gemeinsamen Daten passen nicht zu diesem Gerät.');return}
+  if(remote&&JSON.stringify(remote)!==JSON.stringify(local))await iset('kv','meta',remote);
+  Sync=SyncSB;$('hSync').textContent='Gemeinsam, Ende-zu-Ende verschlüsselt';Sync.now()}
+ catch(e){console.warn('Abgleich noch nicht möglich',e);SB=null}finally{sbRetry.busy=false}}
+window.addEventListener('online',()=>{if(SB)Sync.now();else sbRetry()});
+setInterval(()=>{if(!document.hidden)sbRetry()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(SB)Sync.kick();else sbRetry()}});
 
 /* ---------- Passkey (Face ID / Touch ID) über WebAuthn-PRF ----------
    Der Passkey liefert über die PRF-Erweiterung ein geräteeigenes Geheimnis. Daraus wird ein AES-Schlüssel abgeleitet,
@@ -437,7 +523,7 @@ async function pkUnlock(pk,meta,cfg){
  KEY=await importKey(unb64(sec.key));
  try{if(await decJ(meta.check)!=='z3-ok')throw 0}catch{KEY=null;await idel('kv','passkey');toast('Passkey passt nicht mehr – bitte mit dem Passwort entsperren.');lockScreen();return false}
  SECRET=sec;
- if(cfg){try{await sbConnect(cfg,null,false,sec.auth||await Promise.reject(new Error('kein Anmeldewert')));Sync=SyncSB}
+ if(cfg){SBCFG=cfg;try{await sbConnect(cfg,null,false,sec.auth||await Promise.reject(new Error('kein Anmeldewert')));Sync=SyncSB}
   catch(e){console.error(e);SB=null;Sync=SyncSB;toast('Offline – du arbeitest mit dem Stand auf diesem Gerät.')}}
  return finishUnlock()}
 async function pkRefresh(){const el=$('pkBtn');if(!el)return;const pk=await iget('kv','passkey').catch(()=>null);const why=pk?'':await pkSupport();
@@ -453,7 +539,8 @@ async function sbConnect(cfg,pass,allowSignup,pre){
  const pw=pre||await authPw(pass,cfg.email);SECRET={...(SECRET||{}),auth:pw};
  let r=await SB.auth.signInWithPassword({email:cfg.email,password:pw});
  if(r.error&&allowSignup){const s=await SB.auth.signUp({email:cfg.email,password:pw});if(s.error)throw s.error;r=await SB.auth.signInWithPassword({email:cfg.email,password:pw})}
- if(r.error)throw r.error;return SB}
+ if(r.error){const{data:sd}=await SB.auth.getSession();if(!(sd&&sd.session&&String(sd.session.user.email).toLowerCase()===cfg.email.toLowerCase()))throw r.error}
+ return SB}
 const SyncSB={
  name:'Supabase',busy:false,again:false,t:null,
  kick(){if(!SB)return;clearTimeout(this.t);this.t=setTimeout(()=>this.now(),1500)},
@@ -520,7 +607,7 @@ function jahresKm(){
 function needYearAsk(){const p=period();if(p.start>today())return false;
  if(S.data.fahrten.some(f=>f.zweck===jbTag(p)))return false;
  return !kmReadings().some(x=>x.d>=p.start)} // nichts aus diesem Jahr bekannt → fragen
-async function maybeAskYear(){if(S.mode!=='open'||!needYearAsk())return;const p=period();
+async function maybeAskYear(){if(S.mode!=='open'||!needYearAsk())return;if($('dlg').open){setTimeout(maybeAskYear,30000);return}const p=period();
  const sn=await iget('kv','kmAskSnooze').catch(()=>null);if(sn&&sn>today())return;
  openForm('kmstand',null,{datum:today(),zweck:jbTag(p)});
  const t=document.querySelector('#frm h3');if(t)t.textContent='Neues Jahr – km-Stand?';
@@ -681,6 +768,9 @@ function formVals(){const o={};new FormData($('frm')).forEach((v,k)=>{if(k==='pu
 $('frm').addEventListener('submit',async e=>{
  e.preventDefault();const act=e.submitter&&e.submitter.value;
  if(act==='cancel'){$('dlg').close();return}
+ if(cur.col==='pw'){if(act==='pwsave')await pwSubmit();else $('dlg').close();return}
+ if(cur.col==='code'){$('dlg').close();return}
+ if(cur.col==='import'&&cur.bk){$('dlg').close();try{const r=await restoreBackup(cur.bk);toast(`${r.n} Einträge und ${r.f} Dateien aus der Sicherung übernommen`)}catch(err){toast(err.message||'Einspielen fehlgeschlagen')}return}
  if(cur.col==='import'){let d;try{d=JSON.parse($('f-imp').value)}catch{toast('Text ist kein gültiger Datenstand.');return}$('dlg').close();let n=0;for(const c of COLS)for(const r of (Array.isArray(d[c])?d[c]:[])){if(r&&typeof r==='object'&&r.id){const{id,...o}=r;if(await put(c,String(id),o))n++}}if(d.auto&&typeof d.auto==='object')await putMeta('auto',{...S.auto,...d.auto});toast(n+' Einträge eingespielt');return}
  const K={...cur};
  if(act==='del'){if(e.submitter.dataset.sure!=='1'){e.submitter.dataset.sure='1';e.submitter.textContent='Wirklich löschen?';return}
@@ -785,6 +875,22 @@ $('invBtn').addEventListener('click',async()=>{const c=await iget('kv','cfg');if
  tIn.addEventListener('change',async()=>{const f=tIn.files[0];tIn.value='';if(!f)return;try{const b=await shrink(f,1800);const id=await saveFile(b);await putMeta('auto',{...S.auto,titelbild:id});toast('Titelbild gesetzt – verschlüsselt gespeichert')}catch{toast('Bild konnte nicht gespeichert werden')}});
  $('titelDel').addEventListener('click',()=>{const a={...S.auto};delete a.titelbild;putMeta('auto',a)});}
 $('lockBtn').addEventListener('click',()=>location.reload());
+$('codeBtn').addEventListener('click',async()=>{try{codeDialog(await makeCode(),'')}catch{toast('Bitte zuerst entsperren')}});
+$('bkBtn').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;const t=b.textContent;b.textContent='Packe Sicherung …';
+ try{const r=await backupFile();$('bkTip').textContent=`${r.n} Einträge und ${r.f} Dateien gesichert, alles verschlüsselt.${r.missing?` ${r.missing} Datei(en) waren nicht erreichbar.`:''} Einspielen geht über „Daten einspielen“ oder beim Start auf einem neuen Gerät.`}
+ catch(err){console.error(err);toast('Sicherung hat nicht geklappt')}finally{b.disabled=false;b.textContent=t}});
+$('pwBtn').addEventListener('click',()=>{cur={col:'pw'};$('frm').innerHTML=`<div class="dhead"><h3>Passwort ändern</h3><button type="button" class="x" data-close aria-label="Schließen">×</button></div>
+ <p class="tip">Gilt danach für euch beide. Auf dem anderen Gerät einmal mit dem neuen Passwort entsperren und Face ID dort neu einschalten. Der Notfall-Code wird neu erstellt.</p>
+ <label>Bisheriges Passwort<input type="password" id="pwOld" autocomplete="current-password" required></label><label>Neues Passwort<input type="password" id="pwN1" autocomplete="new-password" minlength="10" required></label><label>Wiederholen<input type="password" id="pwN2" autocomplete="new-password" required></label>
+ <div class="row dfoot"><button class="btn" value="pwsave">Ändern</button><button class="btn alt" value="cancel" formnovalidate>Abbrechen</button></div>`;$('dlg').showModal()});
+async function pwSubmit(){const o=$('pwOld').value,n=$('pwN1').value;if(n.length<10){toast('Mindestens 10 Zeichen');return}if(n!==$('pwN2').value){toast('Passwörter stimmen nicht überein');return}
+ const b=$('frm').querySelector('button[value=pwsave]');b.disabled=true;b.textContent='Einen Moment …';
+ try{const meta=await iget('kv','meta');const raw=await rawKeyFor(meta,o).catch(()=>null);if(!raw||b64(raw)!==SECRET.key){toast('Bisheriges Passwort stimmt nicht');return}
+  await changePassword(n);$('dlg').close();codeDialog(await makeCode(),'Passwort geändert. Hier ist euer neuer Code, der alte gilt für die Anmeldung nicht mehr. ')}
+ catch(e){console.error(e);toast(e&&e.message?e.message:'Ändern hat nicht geklappt')}finally{b.disabled=false;b.textContent='Ändern'}}
+async function codeTipRefresh(){const ok=await iget('kv','codeOk').catch(()=>null);const lb=await iget('kv','lastBackup').catch(()=>null);
+ $('codeTip').textContent=ok?'Notfall-Code ist gesichert.':'Noch kein Notfall-Code gesichert. Ohne ihn sind die Daten weg, wenn das Passwort vergessen ist.';$('codeTip').style.color=ok?'':'var(--warn)';
+ if(!$('bkTip').textContent)$('bkTip').textContent=lb?'Letzte Sicherung: '+fd(lb):'Enthält alle Einträge, Fotos und PDFs, verschlüsselt mit eurem Schlüssel.'}
 $('pkBtn').addEventListener('click',async()=>{const pk=await iget('kv','passkey').catch(()=>null);
  if(pk){await idel('kv','passkey');toast('Ausgeschaltet. Den Passkey „Z3 Garage“ kannst du in den Passwörtern löschen.');pkRefresh();return}
  try{await pkEnable()}catch(e){console.error(e);toast(e&&e.name==='NotAllowedError'?'Abgebrochen.':'Einschalten hat nicht geklappt.')}});
@@ -833,7 +939,8 @@ $('kNext').addEventListener('click',()=>{S.year++;render();snapshot()});
 $('autoEdit').addEventListener('click',()=>openForm('auto'));
 $('expBtn').addEventListener('click',async()=>{const d={auto:S.auto};COLS.forEach(c=>d[c]=S.data[c]);const t=JSON.stringify(d,null,1);const p=$('expOut');p.hidden=false;p.textContent=t;try{await navigator.clipboard.writeText(t);toast('In die Zwischenablage kopiert')}catch{toast('Text unten markieren und kopieren')}});
 $('impBtn').addEventListener('click',()=>{cur={col:'import'};$('frm').innerHTML=`<div class="dhead"><h3>Daten einspielen</h3><button type="button" class="x" data-close aria-label="Schließen">×</button></div><p class="tip">Kopierten Text einfügen. Vorhandene Einträge mit gleicher ID werden überschrieben, nichts wird gelöscht.</p><label>Datei wählen<input type="file" id="impFile" accept=".json,application/json,text/plain"></label><label>Text<textarea id="f-imp" name="imp" style="min-height:200px"></textarea></label><div class="row dfoot"><button class="btn" value="imp">Einspielen</button><button class="btn alt" value="cancel" formnovalidate>Abbrechen</button></div>`;$('dlg').showModal()});
-document.addEventListener('change',async e=>{if(e.target.id!=='impFile'||!e.target.files[0])return;$('f-imp').value=await e.target.files[0].text()});
+document.addEventListener('change',async e=>{if(e.target.id!=='impFile'||!e.target.files[0])return;const t=await e.target.files[0].text();let o=null;try{o=JSON.parse(t)}catch{}
+ if(o&&o.fmt==='z3garage-backup'){cur.bk=o;$('f-imp').value=`Verschlüsselte Sicherung vom ${fd(String(o.erstellt).slice(0,10))}: ${(o.rec||[]).length} Einträge, ${(o.files||[]).length} Dateien. Neuere Einträge auf diesem Gerät bleiben, nichts wird gelöscht.`;$('f-imp').readOnly=true}else{cur.bk=null;$('f-imp').readOnly=false;$('f-imp').value=t}});
 
 /* ---------- Ansicht & Reload-Schutz ---------- */
 const VIEWS=['uebersicht','maengel','wartung','waschen','kosten','fahrten','teile','dokumente','auto'];
@@ -842,7 +949,7 @@ function show(){const v=view();document.querySelectorAll('section[data-v]').forE
 addEventListener('hashchange',()=>{show();snapshot()});
 function snapshot(){}
 show();render();lockScreen();
-const APPV='2026-12-22 · v13';$('appV').textContent='App-Stand '+APPV;
+const APPV='2026-12-24 · v14';$('appV').textContent='App-Stand '+APPV;
 if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had)return;if($('lock').open)location.reload();else toast('Neue Version da – zum Laden „Sperren“ tippen')})}
